@@ -31,16 +31,16 @@ const MONTHS_LONG = [
 ];
 
 function parts(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
+  const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
   return { y, m: m - 1, d };
 }
 
 export function monthShort(iso: string): string {
-  return MONTHS_SHORT[parts(iso).m];
+  return MONTHS_SHORT[parts(iso).m] ?? "";
 }
 
 export function monthLong(iso: string): string {
-  return MONTHS_LONG[parts(iso).m];
+  return MONTHS_LONG[parts(iso).m] ?? "";
 }
 
 export function dayNumber(iso: string): string {
