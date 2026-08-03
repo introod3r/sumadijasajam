@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Section, SectionHeader } from "@/components/layout/Section";
 
-export const Route = createFileRoute("/prostor")({
+export const Route = createFileRoute("/prostor/")({
   head: () => ({
     meta: [
       { title: "Prostor i kapaciteti — Šumadija sajam Kragujevac" },

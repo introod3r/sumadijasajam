@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Section, SectionHeader } from "@/components/layout/Section";
 
-export const Route = createFileRoute("/vesti")({
+export const Route = createFileRoute("/vesti/")({
   head: () => ({
     meta: [
       { title: "Vesti — Šumadija sajam Kragujevac" },

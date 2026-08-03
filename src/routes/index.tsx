@@ -1,24 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CalendarBand } from "@/components/home/CalendarBand";
+import { Hero } from "@/components/home/Hero";
+import { StatsBand } from "@/components/home/StatsBand";
+import { UpcomingEvents } from "@/components/home/UpcomingEvents";
+import { VenuePreview } from "@/components/home/VenuePreview";
+import { events } from "@/data/events";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Šumadija sajam — sajamski i kongresni centar u Kragujevcu" },
+      {
+        name: "description",
+        content:
+          "Kalendar sajamskih manifestacija 2026, izlagački prostor, kongresne sale i usluge zakupa u Kragujevcu.",
+      },
+      { property: "og:title", content: "Šumadija sajam — Kragujevac" },
+      {
+        property: "og:description",
+        content:
+          "Sajamske manifestacije, izlagački i kongresni prostor u srcu Šumadije. Program za 2026. godinu.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function HomePage() {
+  const hero = events.find((event) => event.featured) ?? events[0]!;
+  const upcoming = events.slice(0, 4);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <Hero event={hero} />
+      <UpcomingEvents events={upcoming} />
+      <CalendarBand events={events} />
+      <VenuePreview />
+      <StatsBand />
+    </>
   );
 }
