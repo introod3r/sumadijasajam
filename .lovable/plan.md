@@ -1,119 +1,97 @@
-# Šumadija Fair — Digital Experience Platform
+# Šumadija Sajam — Design Foundation & Phase 1 Plan
 
-Implementation plan derived from the Enterprise PRD. No code is written until this is approved.
+Revised after your approval. Phase 1 is **design and UX validation only**: complete frontend experience on realistic mock data, no Supabase connection, no schema, no RLS, no storage. Serbian Latin is the primary language; the architecture is i18n-ready with English deferred.
 
-## 1. Project understanding
+## 1. Confirmed decisions
 
-Build the digital presence of Central Serbia's leading exhibition venue — not a municipal website refresh. The platform serves five audiences (visitors, exhibitors, media, partners, local government) and drives three conversions: explore events, become an exhibitor, contact the organization. Visual register: architectural, photography-driven, spacious, calm — navy / warm orange / restrained gold, no gradients, no SaaS look, no template sections.
+- **Framework:** TanStack Start (React 19, TypeScript, Vite, Tailwind v4, shadcn UI, Motion). SSR, file-based routing, per-route metadata.
+- **Data:** local typed mock modules only. No Supabase client, no Lovable Cloud.
+- **Palette:** Šumadija Green (brand continuity with the existing logo).
+- **Typography:** Architectural Sans — Urbanist display / Epilogue body.
+- **Homepage composition:** full-bleed stacked sections.
+- **Mock content:** the real fair programme from the current site, moved to 2026 dates.
 
-Two deviations from the PRD's stack that I need to flag up front:
+## 2. Visual design proposal
 
-- **Framework:** this project runs on TanStack Start (React 19 + Vite + TypeScript), not Next.js. It is SSR-capable with file-based routing, per-route metadata, loaders and server functions — every SEO, performance and rendering requirement in the PRD is achievable. Next.js cannot be installed here.
-- **Backend:** Lovable Cloud stays off, as instructed. Content is read from your existing Supabase project (`nqcfrdcqptcgecpbdnsh`) via the publishable key and read-only RLS policies. The WordPress/ACF model in the PRD becomes the Supabase schema below, with the same field shapes so a future WordPress or headless CMS swap is a data-layer change only.
+### Direction
 
-Everything else (Tailwind, shadcn UI, Motion, accessibility-first, schema.org, Core Web Vitals) is followed as specified.
+Institutional calm and spatial clarity — a steel-and-glass hall at first light. Full-bleed architectural photography, hairline rules instead of shadows, generous vertical rhythm, small uppercase labels against large display headings. No gradients, no carousel hero, no card shadow stacks, nothing that reads as WordPress/Avada or as a SaaS landing page.
 
-## 2. Information architecture
+### Color tokens (`src/styles.css`, oklch)
 
-Primary nav: Events · Exhibitors · Visitors · Venue · News · About, plus a persistent "Postanite izlagač" CTA. Mobile: sticky header, hamburger, with Events / Become Exhibitor / Contact always reachable.
+| Token | Value | Use |
+| --- | --- | --- |
+| `--primary` | deep forest green `#0C2A1E` | header, footer, institutional bands, hero scrim |
+| `--primary-soft` | `#14503A` | secondary surfaces on dark, hover states |
+| `--accent` | warm orange `#E4761B` | CTAs, event status, active nav indicator — **only** |
+| `--gold` | champagne `#C9A84C` | one premium accent per screen (statistics, featured fair rule) |
+| `--background` / `--surface` | white / light gray | content areas, cards |
+| `--foreground` / `--muted-foreground` | dark gray tiers | body and secondary text |
 
-```text
-/
-├── /dogadjaji                      Events hub (upcoming, filters)
-│   ├── /dogadjaji/kalendar         Annual calendar
-│   ├── /dogadjaji/arhiva           Archive
-│   └── /dogadjaji/:slug            Event landing page
-├── /izlagaci                       Why exhibit
-│   ├── /izlagaci/prijava           Registration (3-step)
-│   ├── /izlagaci/tehnicki-uslovi   Technical requirements
-│   ├── /izlagaci/cenovnik          Price lists
-│   ├── /izlagaci/planovi-hala      Hall plans
-│   └── /izlagaci/usluge            Exhibitor services
-├── /posetioci                      Visitor information
-│   ├── /posetioci/radno-vreme      Opening hours & tickets
-│   ├── /posetioci/parking
-│   ├── /posetioci/lokacija         Location & accessibility
-│   └── /posetioci/faq
-├── /prostor                        Venue overview
-│   ├── /prostor/hale               Hall index
-│   ├── /prostor/hale/:slug         Individual hall
-│   ├── /prostor/konferencije       Conference facilities
-│   ├── /prostor/otvoreni-prostor
-│   └── /prostor/zakup              Venue rental enquiry
-├── /vesti                          News archive + categories
-│   └── /vesti/:slug                Article
-├── /o-nama                         About
-│   ├── /o-nama/istorijat
-│   ├── /o-nama/rukovodstvo
-│   ├── /o-nama/partneri
-│   └── /kontakt
-└── /pretraga                       Search
-```
+Rule enforced in review: never more than three dominant colors on a page; orange never used decoratively.
 
-URL slugs are Serbian, matching the current WordPress patterns wherever they already exist. Any existing live URL that changes gets a permanent redirect (see section 6).
+### Type scale
 
-## 3. Component architecture
+Urbanist for display/H1–H3, Epilogue for body and UI. Display 64/72 tight, H1 48, H2 36, H3 24, body-lg 18, body 16, caption 13 uppercase with wide tracking. Fluid clamp between mobile and desktop; line length capped at ~72ch.
 
-```text
-src/
-├── styles.css                design tokens (color, type scale, spacing, radius, shadow)
-├── components/
-│   ├── ui/                   shadcn primitives, restyled to tokens
-│   ├── layout/               Header, MegaNav, MobileNav, Footer, Breadcrumbs, PageHeader, Section
-│   ├── event/                EventCard, EventGrid, EventFilters, EventCalendar, EventHero,
-│   │                         EventProgram, EventExhibitorList, EventDocuments, EventStickyCTA
-│   ├── news/                 NewsCard, NewsGrid, CategoryTabs, ArticleBody, RelatedContent
-│   ├── venue/                HallCard, CapacityTable, FloorPlanViewer, Gallery, Lightbox
-│   ├── marketing/            Hero, StatsBand, FeaturedEvent, VenuePreview, PartnerWall,
-│   │                         NewsletterBlock, CTABanner, FAQAccordion
-│   └── forms/                Field, ExhibitorApplicationForm, ContactForm, RentalEnquiryForm
-├── lib/
-│   ├── supabase/             client + typed queries (single data-access layer)
-│   ├── seo/                  head() builders + schema.org generators
-│   └── format/               dates (sr-RS), date-range, capacity
-└── routes/                   file-based routes mirroring the sitemap
-```
+### Spacing, radius, elevation
 
-Rules enforced during build: one Section wrapper controls all vertical rhythm; no page-specific styling; every card variant comes from one component with props; no hardcoded color classes — tokens only.
+8px base scale (4 → 96). Section rhythm 96px desktop / 56px mobile. Radius: 2px on inputs, 4px on cards, 0 on full-bleed media — deliberately restrained. Elevation via 1px borders and background steps, with a single soft shadow token reserved for overlays and the mobile menu.
 
-## 4. Content model (Supabase, mirroring the PRD's CMS entities)
+### Event card
 
-- **events** — title, slug, excerpt, description, hero_image, start_date, end_date, location, category, status (upcoming/active/finished/archived), organizer, registration_url, is_featured, seo fields
-- **event_program_items** — event_id, day, start_time, title, description, speaker
-- **event_exhibitors** — event_id, company_name, logo, hall, stand
-- **event_documents** / **documents** — title, category, file_url, event_id, updated_at
-- **media_assets** — event_id or venue_space_id, image_url, alt_sr, caption, sort_order
-- **news** — title, slug, content, category (announcements/events/media/press), image, published_at, related_event_id
-- **venue_spaces** — name, slug, type (hall/conference/outdoor), capacity, area_m2, dimensions, equipment[], floor_plan_url
-- **partners** — name, logo, website, category, sort_order
-- **faqs** — audience (visitor/exhibitor), question, answer, sort_order
-- **submissions** (exhibitor applications, contact, rental enquiries) — insert-only from the site
-- **pages** / **site_settings** — editable static copy, hours, contact details, so no text is hardcoded
+The signature component. Photography on top, then a hairline rule, then a typographic date block (`04—07 / SEP`) beside the title, a small uppercase category tag, hall/location line, and a status pill (Uskoro / U toku / Završeno) in orange only when active. Hover: image scale 1.02, rule darkens, title underline. Three variants from one component — `default`, `featured` (horizontal, gold rule), `compact` (calendar and related lists).
 
-Read tables get public SELECT policies; submission tables get insert-only policies and no public read. Migrations and RLS are written against your Supabase project; I'll need confirmation on how you want them applied.
+### Navigation
 
-## 5. Development phases
+Desktop: dark green bar, logo left, `Događaji · Izlagači · Posetioci · Prostor · Vesti · O nama` centre, persistent orange **Postanite izlagač** CTA right, plus a utility strip with phone, email and language slot. Events and Venue open a restrained mega-panel (columns of links plus the next fair as a compact card) — no image-heavy dropdowns.
 
-1. **Foundation** — design tokens, typography scale, Header/MegaNav/Footer, Section/Breadcrumbs, SEO + schema helpers, Supabase client and typed query layer.
-2. **Homepage** — hero, upcoming events, annual calendar, featured event, venue preview, statistics, news, partners, newsletter. This is the design reference all later pages inherit from.
-3. **Events platform** — listing with filters, calendar, archive, full event landing page (summary, program, exhibitors, gallery, documents, FAQ, contact, sticky registration CTA).
-4. **Exhibitor experience** — why exhibit, 3-step application form with validation and confirmation, technical requirements, price lists, hall plans, services.
-5. **Visitors, Venue, News, About** — remaining sections plus search.
-6. **Hardening** — schema.org across all templates, sitemap.xml, robots, redirect map, image/font optimization, keyboard and screen-reader pass, Lighthouse tuning to the PRD targets.
+Mobile: sticky condensed header with logo, search and hamburger; full-screen panel with large tap targets, the three priority actions (Događaji, Postanite izlagač, Kontakt) pinned at the top, and a sticky bottom CTA bar on event pages.
 
-## 6. Risks and migration considerations
+### Mobile experience
 
-- **SEO continuity.** The biggest risk. Before launch we need the full list of indexed WordPress URLs (Search Console export or a crawl) to build a 1:1 redirect map. New slugs stay identical to current ones where the page already exists; only genuinely new pages get new URLs.
-- **Content.** The PRD forbids lorem ipsum, fake stats, fake partners and fake awards. Real event data, hall capacities, opening hours, statistics, partner logos and photography must come from you or from the current site. Where content is missing I'll leave clearly-marked empty states rather than invent it — this is the main thing that can block phases 3–5.
-- **Photography.** The design is photography-driven; low-quality or missing venue images will visibly cap the result.
-- **Framework expectation.** Deliverable is TanStack Start, not Next.js — worth confirming this is acceptable before build.
-- **Supabase access.** Using your external project means no Cloud-managed migrations; schema and RLS need to be applied on your side or via credentials you provide.
-- **Language.** Plan assumes Serbian (Latin) as the primary language, with the structure kept i18n-ready for an English layer later. Confirm if English should ship in phase 1.
-- **Future CMS.** All content flows through one data-access layer, so moving to headless WordPress or another CMS later means rewriting that layer only, not the components.
+Mobile-first breakpoints: single column, hero cropped to portrait with the info ledge stacked below the image, calendar band becomes a horizontally scrollable rail, statistics become a 2×2 grid, partner wall becomes a two-column mono grid. Text containers use `min-w-0` and truncate; icons `shrink-0`.
 
-## Open questions before build
+## 3. Homepage section order (full-bleed)
 
-1. TanStack Start instead of Next.js — confirmed acceptable?
-2. Serbian only at launch, or Serbian + English?
-3. Who applies the Supabase schema/RLS — you, or do you provide access?
-4. Can you supply the current URL list, real event/venue content and photography?
+1. Hero — next headline fair, full-bleed photography, dark green scrim, info ledge (dates · hall · category) and dual CTA.
+2. Upcoming events — 4 event cards, quick category filter.
+3. Fair calendar 2026 — horizontal wayfinding band across the year.
+4. Featured fair — editorial split with gold rule.
+5. Venue — architectural spread with capacities set as data (halls, m², conference seats).
+6. Statistics band — dark green, gold numerals.
+7. News — 3 cards.
+8. Partners — quiet monochrome logo wall.
+9. Newsletter — single-field, dark band.
+10. Footer — contact, quick links by audience, map link, social.
+
+## 4. Mock data (real programme, 2026)
+
+Typed modules under `src/data/`, shaped exactly like the future CMS entities so swapping in a data layer later is a one-file change:
+
+Sajam venčanja · Sajam sporta · Sajam nameštaja · Sajam hortikulture · Sajam knjiga · Međunarodni sajam lova, ribolova i lovnog turizma · Sajam inovacija · Šumadijski sajam poljoprivrede · SEE Invest Expo · Sajam komunalne opreme „Komdel" · Sajam obrazovanja i stipendija.
+
+No invented statistics, awards, partner brands or testimonials. Where a real figure is unknown the UI shows a marked placeholder for you to fill.
+
+## 5. Phase 1 build scope (after this approval)
+
+1. **Foundation** — tokens, type scale, fonts via root-route `<link>`, Header/MegaNav/MobileNav/Footer, Section, Breadcrumbs, SEO helpers, mock data modules, i18n string layer (`sr` dictionary, one `t()` call site pattern).
+2. **Homepage** — all ten sections; this is the visual reference for everything after.
+3. **Events platform** — listing with filters, calendar, archive, full event page (program, exhibitors, gallery, documents, FAQ, registration CTA).
+4. **Exhibitor experience** — why exhibit, 3-step application form (client-side validation, mock submit), technical requirements, price lists, hall plans, services.
+5. **Visitors · Venue · News · About · Search.**
+6. **Hardening** — schema.org per template, sitemap, redirect map, image/font optimisation, keyboard and screen-reader pass, Lighthouse tuning.
+
+Phase 2 (after design sign-off): Supabase schema, RLS, storage, CMS data layer, form submissions, WordPress content migration.
+
+## 6. Risks
+
+- **Photography** is the single biggest quality lever; the design is photography-driven and current site imagery is low resolution. Phase 1 will use tasteful stand-ins that must be replaced before launch.
+- **Brand color shift** — you chose green continuity over the PRD's navy. Noted as a deliberate deviation from the PRD; the token system makes a later switch to navy a one-block change.
+- **SEO continuity** — a full export of indexed WordPress URLs is needed before launch to build the 1:1 redirect map. Not blocking for Phase 1.
+- **Real content** — hall capacities, opening hours, ticket prices, partner list and statistics must come from you before Phase 2.
+- **i18n** — strings go through a dictionary from day one, so adding English later is content work, not a refactor.
+
+## 7. Technical notes
+
+Routes mirror the approved Serbian sitemap (`/dogadjaji`, `/izlagaci`, `/posetioci`, `/prostor`, `/vesti`, `/o-nama`, `/kontakt`, `/pretraga`). One `Section` component owns vertical rhythm; no page-specific styling; all color via tokens, never hardcoded utilities. Every route defines its own `head()` with unique title, description and og tags; canonical on leaf routes only.
