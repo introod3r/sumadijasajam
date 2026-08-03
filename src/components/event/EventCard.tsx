@@ -59,7 +59,7 @@ function DateBlock({ event, invert = false }: { event: FairEvent; invert?: boole
   );
 }
 
-function DefaultCard({ event, className }: { event: FairEvent; className?: string }) {
+function DefaultCard({ event, className }: { event: FairEvent; className?: string | undefined }) {
   return (
     <article className={cn("group flex min-w-0 flex-col border bg-card", className)}>
       <Link
@@ -114,7 +114,7 @@ function DefaultCard({ event, className }: { event: FairEvent; className?: strin
   );
 }
 
-function FeaturedCard({ event, className }: { event: FairEvent; className?: string }) {
+function FeaturedCard({ event, className }: { event: FairEvent; className?: string | undefined }) {
   return (
     <article className={cn("grid gap-0 border bg-card lg:grid-cols-2", className)}>
       <div className="relative aspect-[16/10] overflow-hidden bg-surface-2 lg:aspect-auto lg:min-h-[420px]">
@@ -173,7 +173,7 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
-function CompactCard({ event, className }: { event: FairEvent; className?: string }) {
+function CompactCard({ event, className }: { event: FairEvent; className?: string | undefined }) {
   return (
     <Link
       to="/dogadjaji/$slug"
