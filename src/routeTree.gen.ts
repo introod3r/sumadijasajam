@@ -10,33 +10,245 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as ONamaRouteImport } from './routes/o-nama'
+import { Route as PretragaRouteImport } from './routes/pretraga'
+import { Route as DogadjajiIndexRouteImport } from './routes/dogadjaji.index'
+import { Route as DogadjajiSlugRouteImport } from './routes/dogadjaji.$slug'
+import { Route as DogadjajiArhivaRouteImport } from './routes/dogadjaji.arhiva'
+import { Route as DogadjajiKalendarRouteImport } from './routes/dogadjaji.kalendar'
+import { Route as IzlagaciIndexRouteImport } from './routes/izlagaci.index'
+import { Route as IzlagaciPrijavaRouteImport } from './routes/izlagaci.prijava'
+import { Route as IzlagaciTehnickiUsloviRouteImport } from './routes/izlagaci.tehnicki-uslovi'
+import { Route as PosetiociIndexRouteImport } from './routes/posetioci.index'
+import { Route as PosetiociFaqRouteImport } from './routes/posetioci.faq'
+import { Route as PosetiociLokacijaRouteImport } from './routes/posetioci.lokacija'
+import { Route as ProstorIndexRouteImport } from './routes/prostor.index'
+import { Route as ProstorZakupRouteImport } from './routes/prostor.zakup'
+import { Route as VestiIndexRouteImport } from './routes/vesti.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ONamaRoute = ONamaRouteImport.update({
+  id: '/o-nama',
+  path: '/o-nama',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PretragaRoute = PretragaRouteImport.update({
+  id: '/pretraga',
+  path: '/pretraga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DogadjajiIndexRoute = DogadjajiIndexRouteImport.update({
+  id: '/dogadjaji/',
+  path: '/dogadjaji/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DogadjajiSlugRoute = DogadjajiSlugRouteImport.update({
+  id: '/dogadjaji/$slug',
+  path: '/dogadjaji/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DogadjajiArhivaRoute = DogadjajiArhivaRouteImport.update({
+  id: '/dogadjaji/arhiva',
+  path: '/dogadjaji/arhiva',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DogadjajiKalendarRoute = DogadjajiKalendarRouteImport.update({
+  id: '/dogadjaji/kalendar',
+  path: '/dogadjaji/kalendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IzlagaciIndexRoute = IzlagaciIndexRouteImport.update({
+  id: '/izlagaci/',
+  path: '/izlagaci/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IzlagaciPrijavaRoute = IzlagaciPrijavaRouteImport.update({
+  id: '/izlagaci/prijava',
+  path: '/izlagaci/prijava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IzlagaciTehnickiUsloviRoute = IzlagaciTehnickiUsloviRouteImport.update({
+  id: '/izlagaci/tehnicki-uslovi',
+  path: '/izlagaci/tehnicki-uslovi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PosetiociIndexRoute = PosetiociIndexRouteImport.update({
+  id: '/posetioci/',
+  path: '/posetioci/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PosetiociFaqRoute = PosetiociFaqRouteImport.update({
+  id: '/posetioci/faq',
+  path: '/posetioci/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PosetiociLokacijaRoute = PosetiociLokacijaRouteImport.update({
+  id: '/posetioci/lokacija',
+  path: '/posetioci/lokacija',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProstorIndexRoute = ProstorIndexRouteImport.update({
+  id: '/prostor/',
+  path: '/prostor/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProstorZakupRoute = ProstorZakupRouteImport.update({
+  id: '/prostor/zakup',
+  path: '/prostor/zakup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VestiIndexRoute = VestiIndexRouteImport.update({
+  id: '/vesti/',
+  path: '/vesti/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nama': typeof ONamaRoute
+  '/pretraga': typeof PretragaRoute
+  '/dogadjaji/$slug': typeof DogadjajiSlugRoute
+  '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
+  '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
+  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/faq': typeof PosetiociFaqRoute
+  '/posetioci/lokacija': typeof PosetiociLokacijaRoute
+  '/prostor/zakup': typeof ProstorZakupRoute
+  '/dogadjaji/': typeof DogadjajiIndexRoute
+  '/izlagaci/': typeof IzlagaciIndexRoute
+  '/posetioci/': typeof PosetiociIndexRoute
+  '/prostor/': typeof ProstorIndexRoute
+  '/vesti/': typeof VestiIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nama': typeof ONamaRoute
+  '/pretraga': typeof PretragaRoute
+  '/dogadjaji/$slug': typeof DogadjajiSlugRoute
+  '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
+  '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
+  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/faq': typeof PosetiociFaqRoute
+  '/posetioci/lokacija': typeof PosetiociLokacijaRoute
+  '/prostor/zakup': typeof ProstorZakupRoute
+  '/dogadjaji': typeof DogadjajiIndexRoute
+  '/izlagaci': typeof IzlagaciIndexRoute
+  '/posetioci': typeof PosetiociIndexRoute
+  '/prostor': typeof ProstorIndexRoute
+  '/vesti': typeof VestiIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nama': typeof ONamaRoute
+  '/pretraga': typeof PretragaRoute
+  '/dogadjaji/$slug': typeof DogadjajiSlugRoute
+  '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
+  '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
+  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/faq': typeof PosetiociFaqRoute
+  '/posetioci/lokacija': typeof PosetiociLokacijaRoute
+  '/prostor/zakup': typeof ProstorZakupRoute
+  '/dogadjaji/': typeof DogadjajiIndexRoute
+  '/izlagaci/': typeof IzlagaciIndexRoute
+  '/posetioci/': typeof PosetiociIndexRoute
+  '/prostor/': typeof ProstorIndexRoute
+  '/vesti/': typeof VestiIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/kontakt'
+    | '/o-nama'
+    | '/pretraga'
+    | '/dogadjaji/$slug'
+    | '/dogadjaji/arhiva'
+    | '/dogadjaji/kalendar'
+    | '/izlagaci/prijava'
+    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/faq'
+    | '/posetioci/lokacija'
+    | '/prostor/zakup'
+    | '/dogadjaji/'
+    | '/izlagaci/'
+    | '/posetioci/'
+    | '/prostor/'
+    | '/vesti/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/kontakt'
+    | '/o-nama'
+    | '/pretraga'
+    | '/dogadjaji/$slug'
+    | '/dogadjaji/arhiva'
+    | '/dogadjaji/kalendar'
+    | '/izlagaci/prijava'
+    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/faq'
+    | '/posetioci/lokacija'
+    | '/prostor/zakup'
+    | '/dogadjaji'
+    | '/izlagaci'
+    | '/posetioci'
+    | '/prostor'
+    | '/vesti'
+  id:
+    | '__root__'
+    | '/'
+    | '/kontakt'
+    | '/o-nama'
+    | '/pretraga'
+    | '/dogadjaji/$slug'
+    | '/dogadjaji/arhiva'
+    | '/dogadjaji/kalendar'
+    | '/izlagaci/prijava'
+    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/faq'
+    | '/posetioci/lokacija'
+    | '/prostor/zakup'
+    | '/dogadjaji/'
+    | '/izlagaci/'
+    | '/posetioci/'
+    | '/prostor/'
+    | '/vesti/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  KontaktRoute: typeof KontaktRoute
+  ONamaRoute: typeof ONamaRoute
+  PretragaRoute: typeof PretragaRoute
+  DogadjajiSlugRoute: typeof DogadjajiSlugRoute
+  DogadjajiArhivaRoute: typeof DogadjajiArhivaRoute
+  DogadjajiKalendarRoute: typeof DogadjajiKalendarRoute
+  IzlagaciPrijavaRoute: typeof IzlagaciPrijavaRoute
+  IzlagaciTehnickiUsloviRoute: typeof IzlagaciTehnickiUsloviRoute
+  PosetiociFaqRoute: typeof PosetiociFaqRoute
+  PosetiociLokacijaRoute: typeof PosetiociLokacijaRoute
+  ProstorZakupRoute: typeof ProstorZakupRoute
+  DogadjajiIndexRoute: typeof DogadjajiIndexRoute
+  IzlagaciIndexRoute: typeof IzlagaciIndexRoute
+  PosetiociIndexRoute: typeof PosetiociIndexRoute
+  ProstorIndexRoute: typeof ProstorIndexRoute
+  VestiIndexRoute: typeof VestiIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +260,140 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o-nama': {
+      id: '/o-nama'
+      path: '/o-nama'
+      fullPath: '/o-nama'
+      preLoaderRoute: typeof ONamaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pretraga': {
+      id: '/pretraga'
+      path: '/pretraga'
+      fullPath: '/pretraga'
+      preLoaderRoute: typeof PretragaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dogadjaji/': {
+      id: '/dogadjaji/'
+      path: '/dogadjaji'
+      fullPath: '/dogadjaji/'
+      preLoaderRoute: typeof DogadjajiIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dogadjaji/$slug': {
+      id: '/dogadjaji/$slug'
+      path: '/dogadjaji/$slug'
+      fullPath: '/dogadjaji/$slug'
+      preLoaderRoute: typeof DogadjajiSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dogadjaji/arhiva': {
+      id: '/dogadjaji/arhiva'
+      path: '/dogadjaji/arhiva'
+      fullPath: '/dogadjaji/arhiva'
+      preLoaderRoute: typeof DogadjajiArhivaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dogadjaji/kalendar': {
+      id: '/dogadjaji/kalendar'
+      path: '/dogadjaji/kalendar'
+      fullPath: '/dogadjaji/kalendar'
+      preLoaderRoute: typeof DogadjajiKalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izlagaci/': {
+      id: '/izlagaci/'
+      path: '/izlagaci'
+      fullPath: '/izlagaci/'
+      preLoaderRoute: typeof IzlagaciIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izlagaci/prijava': {
+      id: '/izlagaci/prijava'
+      path: '/izlagaci/prijava'
+      fullPath: '/izlagaci/prijava'
+      preLoaderRoute: typeof IzlagaciPrijavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izlagaci/tehnicki-uslovi': {
+      id: '/izlagaci/tehnicki-uslovi'
+      path: '/izlagaci/tehnicki-uslovi'
+      fullPath: '/izlagaci/tehnicki-uslovi'
+      preLoaderRoute: typeof IzlagaciTehnickiUsloviRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posetioci/': {
+      id: '/posetioci/'
+      path: '/posetioci'
+      fullPath: '/posetioci/'
+      preLoaderRoute: typeof PosetiociIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posetioci/faq': {
+      id: '/posetioci/faq'
+      path: '/posetioci/faq'
+      fullPath: '/posetioci/faq'
+      preLoaderRoute: typeof PosetiociFaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posetioci/lokacija': {
+      id: '/posetioci/lokacija'
+      path: '/posetioci/lokacija'
+      fullPath: '/posetioci/lokacija'
+      preLoaderRoute: typeof PosetiociLokacijaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prostor/': {
+      id: '/prostor/'
+      path: '/prostor'
+      fullPath: '/prostor/'
+      preLoaderRoute: typeof ProstorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prostor/zakup': {
+      id: '/prostor/zakup'
+      path: '/prostor/zakup'
+      fullPath: '/prostor/zakup'
+      preLoaderRoute: typeof ProstorZakupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vesti/': {
+      id: '/vesti/'
+      path: '/vesti'
+      fullPath: '/vesti/'
+      preLoaderRoute: typeof VestiIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  KontaktRoute: KontaktRoute,
+  ONamaRoute: ONamaRoute,
+  PretragaRoute: PretragaRoute,
+  DogadjajiSlugRoute: DogadjajiSlugRoute,
+  DogadjajiArhivaRoute: DogadjajiArhivaRoute,
+  DogadjajiKalendarRoute: DogadjajiKalendarRoute,
+  IzlagaciPrijavaRoute: IzlagaciPrijavaRoute,
+  IzlagaciTehnickiUsloviRoute: IzlagaciTehnickiUsloviRoute,
+  PosetiociFaqRoute: PosetiociFaqRoute,
+  PosetiociLokacijaRoute: PosetiociLokacijaRoute,
+  ProstorZakupRoute: ProstorZakupRoute,
+  DogadjajiIndexRoute: DogadjajiIndexRoute,
+  IzlagaciIndexRoute: IzlagaciIndexRoute,
+  PosetiociIndexRoute: PosetiociIndexRoute,
+  ProstorIndexRoute: ProstorIndexRoute,
+  VestiIndexRoute: VestiIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

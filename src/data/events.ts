@@ -1,0 +1,320 @@
+import type { FairEvent } from "./types";
+import agriculture from "@/assets/event-agriculture.jpg";
+import hallInterior from "@/assets/hall-interior.jpg";
+import conferenceHall from "@/assets/conference-hall.jpg";
+import venueExterior from "@/assets/hero-venue.jpg";
+
+/**
+ * Phase 1 mock data — the real 2026 fair programme of Šumadija sajam.
+ * Descriptive copy is neutral and factual; no invented statistics,
+ * exhibitor brands or awards.
+ */
+export const events: FairEvent[] = [
+  {
+    id: "vencanja-2026",
+    slug: "sajam-vencanja-2026",
+    title: "Sajam venčanja",
+    excerpt:
+      "Ponuda salona, dekoratera, fotografa i ugostitelja na jednom mestu, uoči sezone venčanja.",
+    description: [
+      "Sajam venčanja okuplja izlagače iz oblasti svadbene ponude — salone venčanica, dekoratere, fotografe, ugostiteljske objekte i muzičke izvođače.",
+      "Manifestacija je namenjena parovima u pripremi venčanja, kao i profesionalcima u industriji događaja.",
+    ],
+    category: "kultura",
+    status: "najava",
+    startDate: "2026-02-06",
+    endDate: "2026-02-08",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala A",
+    organizer: "Šumadija sajam",
+    image: hallInterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "sport-2026",
+    slug: "sajam-sporta-2026",
+    title: "Sajam sporta",
+    excerpt:
+      "Jednodnevna manifestacija posvećena sportskim klubovima, opremi i rekreaciji u Šumadiji.",
+    description: [
+      "Sajam sporta predstavlja sportske klubove, škole sporta i proizvođače opreme sa područja centralne Srbije.",
+      "Program uključuje demonstracije i otvorene termine za decu i mlade.",
+    ],
+    category: "sport",
+    status: "najava",
+    startDate: "2026-02-28",
+    endDate: "2026-02-28",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala B",
+    organizer: "Šumadija sajam",
+    image: hallInterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "namestaj-2026",
+    slug: "sajam-namestaja-2026",
+    title: "Sajam nameštaja",
+    excerpt:
+      "Najduža manifestacija u kalendaru — proizvođači nameštaja, enterijera i opreme za dom.",
+    description: [
+      "Sajam nameštaja traje devet dana i pokriva kompletan zatvoreni izlagački prostor.",
+      "Namenjen je proizvođačima nameštaja, salonima enterijera, kao i pratećoj industriji opreme za dom.",
+    ],
+    category: "privreda",
+    status: "najava",
+    startDate: "2026-03-28",
+    endDate: "2026-04-05",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala A i Hala B",
+    organizer: "Šumadija sajam",
+    image: hallInterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "hortikultura-2026",
+    slug: "sajam-hortikulture-2026",
+    title: "Sajam hortikulture",
+    excerpt: "Rasadnici, cvećare i oprema za uređenje bašte na otvorenom delu sajamskog prostora.",
+    description: [
+      "Prolećna manifestacija posvećena hortikulturi, uređenju bašta i pejzažnoj arhitekturi.",
+      "Izlaganje se pretežno odvija na otvorenom prostoru.",
+    ],
+    category: "poljoprivreda",
+    status: "najava",
+    startDate: "2026-04-24",
+    endDate: "2026-04-26",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Otvoreni prostor",
+    organizer: "Šumadija sajam",
+    image: agriculture,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "knjige-2026",
+    slug: "sajam-knjiga-2026",
+    title: "Sajam knjiga",
+    excerpt: "Izdavači i knjižare u pešačkoj zoni Kragujevca, uz prateći književni program.",
+    description: [
+      "Sajam knjiga se održava u pešačkoj zoni Kragujevca, u saradnji sa izdavačima i gradskim kulturnim institucijama.",
+      "Prateći program obuhvata promocije izdanja i književne susrete.",
+    ],
+    category: "kultura",
+    status: "najava",
+    startDate: "2026-05-20",
+    endDate: "2026-05-24",
+    dateConfirmed: true,
+    location: "Pešačka zona, Kragujevac",
+    hall: "Pešačka zona",
+    organizer: "Šumadija sajam",
+    image: conferenceHall,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "lov-ribolov-2026",
+    slug: "medjunarodni-sajam-lova-ribolova-2026",
+    title: "16. Međunarodni sajam lova, ribolova i lovnog turizma",
+    excerpt:
+      "Međunarodna manifestacija posvećena lovstvu, ribolovu i turističkoj ponudi zaštićenih područja.",
+    description: [
+      "Jedna od najdužih tradicija u kalendaru Šumadija sajma, sa učešćem izlagača iz zemlje i inostranstva.",
+      "Program obuhvata lovnu i ribolovnu opremu, lovni turizam, udruženja i institucije iz oblasti zaštite prirode.",
+    ],
+    category: "turizam",
+    status: "najava",
+    startDate: "2026-05-28",
+    endDate: "2026-05-31",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala A i otvoreni prostor",
+    organizer: "Šumadija sajam",
+    image: venueExterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "inovacije-2026",
+    slug: "sajam-inovacija-2026",
+    title: "Sajam inovacija",
+    excerpt: "Jednodnevni pregled inovacija, patenata i tehnoloških rešenja iz regiona.",
+    description: [
+      "Sajam inovacija okuplja istraživačke timove, startapove i tehnološke kompanije.",
+      "Manifestacija se realizuje u saradnji sa obrazovnim i privrednim institucijama.",
+    ],
+    category: "tehnologija",
+    status: "najava",
+    startDate: "2026-06-04",
+    endDate: "2026-06-04",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Kongresna sala",
+    organizer: "Šumadija sajam",
+    image: conferenceHall,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "poljoprivreda-2026",
+    slug: "sumadijski-sajam-poljoprivrede-2026",
+    title: "Šumadijski sajam poljoprivrede",
+    excerpt:
+      "Centralna manifestacija godine — mehanizacija, stočarstvo, voćarstvo i prehrambena industrija.",
+    description: [
+      "Šumadijski sajam poljoprivrede je najveća manifestacija u kalendaru Šumadija sajma i okuplja izlagače iz oblasti poljoprivredne mehanizacije, stočarstva, voćarstva, ratarstva i prehrambene industrije.",
+      "Uz izložbeni deo, program obuhvata stručne skupove, prezentacije proizvođača i susrete sa institucijama iz oblasti poljoprivrede.",
+      "Manifestacija se odvija u zatvorenom izlagačkom prostoru i na otvorenim platoima sajamskog kompleksa.",
+    ],
+    category: "poljoprivreda",
+    status: "uskoro",
+    startDate: "2026-09-03",
+    endDate: "2026-09-06",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala A, Hala B i otvoreni prostor",
+    organizer: "Šumadija sajam",
+    registrationUrl: "/izlagaci/prijava",
+    image: agriculture,
+    featured: true,
+    program: [
+      {
+        day: "03. septembar",
+        time: "10.00",
+        title: "Svečano otvaranje",
+        description: "Otvaranje manifestacije uz obraćanje organizatora i predstavnika institucija.",
+      },
+      {
+        day: "04. septembar",
+        time: "11.00",
+        title: "Stručni skup: mehanizacija i digitalizacija u ratarstvu",
+      },
+      {
+        day: "05. septembar",
+        time: "12.00",
+        title: "Prezentacije izlagača",
+        description: "Predstavljanje proizvodnih programa u okviru izložbenih prostora.",
+      },
+      {
+        day: "06. septembar",
+        time: "16.00",
+        title: "Zatvaranje manifestacije",
+      },
+    ],
+    exhibitors: [],
+    documents: [
+      {
+        title: "Prijava za učešće",
+        category: "prijava",
+        fileUrl: "#",
+        updatedAt: "2026-01-15",
+      },
+      {
+        title: "Cenovnik izlagačkog prostora",
+        category: "cenovnik",
+        fileUrl: "#",
+        updatedAt: "2026-01-15",
+      },
+      {
+        title: "Tehnički uslovi izlaganja",
+        category: "tehnicko",
+        fileUrl: "#",
+        updatedAt: "2026-01-15",
+      },
+    ],
+  },
+  {
+    id: "see-invest-2026",
+    slug: "see-invest-expo-2026",
+    title: "SEE Invest Expo",
+    excerpt: "Poslovni skup posvećen investicijama i privrednoj saradnji u jugoistočnoj Evropi.",
+    description: [
+      "SEE Invest Expo je poslovna manifestacija namenjena investitorima, lokalnim samoupravama i privrednim komorama.",
+      "Termin manifestacije se potvrđuje sa partnerskim institucijama.",
+    ],
+    category: "konferencija",
+    status: "najava",
+    startDate: "2026-09-24",
+    endDate: "2026-09-25",
+    dateConfirmed: false,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Kongresna sala",
+    organizer: "Šumadija sajam",
+    image: conferenceHall,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "komdel-2026",
+    slug: "sajam-komunalne-opreme-komdel-2026",
+    title: "Sajam komunalne opreme „Komdel”",
+    excerpt:
+      "Specijalizovani sajam komunalne opreme, vozila i usluga za javna komunalna preduzeća.",
+    description: [
+      "Komdel okuplja proizvođače i distributere komunalne opreme, vozila i sistema za upravljanje otpadom.",
+      "Ciljna publika su javna komunalna preduzeća, lokalne samouprave i privatni operateri.",
+    ],
+    category: "privreda",
+    status: "najava",
+    startDate: "2026-10-14",
+    endDate: "2026-10-16",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala B i otvoreni prostor",
+    organizer: "Šumadija sajam",
+    image: venueExterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+  {
+    id: "obrazovanje-2026",
+    slug: "sajam-obrazovanja-i-stipendija-2026",
+    title: "Sajam obrazovanja i stipendija",
+    excerpt:
+      "Fakulteti, srednje škole i stipendijski programi predstavljaju se učenicima i studentima.",
+    description: [
+      "Manifestacija je namenjena učenicima završnih razreda, studentima i roditeljima.",
+      "Izlagači su obrazovne ustanove, stipendijski fondovi i institucije koje podržavaju obrazovanje.",
+    ],
+    category: "obrazovanje",
+    status: "najava",
+    startDate: "2026-11-05",
+    endDate: "2026-11-07",
+    dateConfirmed: true,
+    location: "Šumadija sajam, Kragujevac",
+    hall: "Hala A",
+    organizer: "Šumadija sajam",
+    image: hallInterior,
+    program: [],
+    exhibitors: [],
+    documents: [],
+  },
+];
+
+export function getEventBySlug(slug: string): FairEvent | undefined {
+  return events.find((event) => event.slug === slug);
+}
+
+export function getFeaturedEvent(): FairEvent {
+  return events.find((event) => event.featured) ?? events[0]!;
+}
+
+export function getUpcomingEvents(limit?: number): FairEvent[] {
+  const upcoming = events.filter((event) => event.status !== "zavrsen");
+  return typeof limit === "number" ? upcoming.slice(0, limit) : upcoming;
+}
