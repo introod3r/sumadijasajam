@@ -26,6 +26,7 @@ import { Route as PosetiociLokacijaRouteImport } from './routes/posetioci.lokaci
 import { Route as ProstorIndexRouteImport } from './routes/prostor.index'
 import { Route as ProstorZakupRouteImport } from './routes/prostor.zakup'
 import { Route as VestiIndexRouteImport } from './routes/vesti.index'
+import { Route as VestiSlugRouteImport } from './routes/vesti.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,11 @@ const VestiIndexRoute = VestiIndexRouteImport.update({
   path: '/vesti/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VestiSlugRoute = VestiSlugRouteImport.update({
+  id: '/vesti/$slug',
+  path: '/vesti/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
+  '/vesti/$slug': typeof VestiSlugRoute
   '/dogadjaji/': typeof DogadjajiIndexRoute
   '/izlagaci/': typeof IzlagaciIndexRoute
   '/posetioci/': typeof PosetiociIndexRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
+  '/vesti/$slug': typeof VestiSlugRoute
   '/dogadjaji': typeof DogadjajiIndexRoute
   '/izlagaci': typeof IzlagaciIndexRoute
   '/posetioci': typeof PosetiociIndexRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
+  '/vesti/$slug': typeof VestiSlugRoute
   '/dogadjaji/': typeof DogadjajiIndexRoute
   '/izlagaci/': typeof IzlagaciIndexRoute
   '/posetioci/': typeof PosetiociIndexRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
+    | '/vesti/$slug'
     | '/dogadjaji/'
     | '/izlagaci/'
     | '/posetioci/'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
+    | '/vesti/$slug'
     | '/dogadjaji'
     | '/izlagaci'
     | '/posetioci'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
+    | '/vesti/$slug'
     | '/dogadjaji/'
     | '/izlagaci/'
     | '/posetioci/'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   PosetiociFaqRoute: typeof PosetiociFaqRoute
   PosetiociLokacijaRoute: typeof PosetiociLokacijaRoute
   ProstorZakupRoute: typeof ProstorZakupRoute
+  VestiSlugRoute: typeof VestiSlugRoute
   DogadjajiIndexRoute: typeof DogadjajiIndexRoute
   IzlagaciIndexRoute: typeof IzlagaciIndexRoute
   PosetiociIndexRoute: typeof PosetiociIndexRoute
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VestiIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vesti/$slug': {
+      id: '/vesti/$slug'
+      path: '/vesti/$slug'
+      fullPath: '/vesti/$slug'
+      preLoaderRoute: typeof VestiSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -388,6 +408,7 @@ const rootRouteChildren: RootRouteChildren = {
   PosetiociFaqRoute: PosetiociFaqRoute,
   PosetiociLokacijaRoute: PosetiociLokacijaRoute,
   ProstorZakupRoute: ProstorZakupRoute,
+  VestiSlugRoute: VestiSlugRoute,
   DogadjajiIndexRoute: DogadjajiIndexRoute,
   IzlagaciIndexRoute: IzlagaciIndexRoute,
   PosetiociIndexRoute: PosetiociIndexRoute,
