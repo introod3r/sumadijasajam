@@ -93,3 +93,20 @@ export function isActiveStatus(status: EventStatus): boolean {
 export function sortByDate(events: FairEvent[]): FairEvent[] {
   return [...events].sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
+
+export const NEWS_CATEGORY_LABELS: Record<import("@/data/types").NewsCategory, string> = {
+  najave: "Najave",
+  "sa-sajmova": "Sa sajmova",
+  mediji: "Mediji",
+  saopstenja: "Saopštenja",
+};
+
+/** "20. januar 2026." */
+export function longDate(iso: string): string {
+  const p = parts(iso);
+  return `${p.d}. ${MONTHS_LONG[p.m]} ${p.y}.`;
+}
+
+export function year(iso: string): number {
+  return parts(iso).y;
+}
