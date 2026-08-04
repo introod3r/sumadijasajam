@@ -1,0 +1,82 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import type { LinkProps } from "@tanstack/react-router";
+import { Container } from "./Section";
+import { cn } from "@/lib/utils";
+
+export interface Crumb {
+  label: string;
+  to?: NonNullable<LinkProps["to"]>;
+  params?: Record<string, string>;
+}
+
+interface PageHeroProps {
+  label: string;
+  title: string;
+  description?: string;
+  crumbs?: Crumb[];
+  image?: string;
+  aside?: ReactNode;
+  className?: string;
+}
+
+export function PageHero({
+  label,
+  title,
+  description,
+  crumbs,
+  image,
+  aside,
+  className,
+}: PageHeroProps) {
+  return (
+    <header className={cn("relative overflow-hidden bg-primary text-primary-foreground", className)}>
+      {image ? (
+        <>
+          <img
+            src={image}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-cover opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/40" />
+        </>
+      ) : null}
+      <Container className="relative py-14 md:py-20">
+        {crumbs?.length ? (
+          <nav aria-label="Putanja" className="mb-8">
+            <ol className="label-caps flex flex-wrap items-center gap-2 text-primary-foreground/60">
+              {crumbs.map((c, i) => (
+                <li key={c.label} className="flex items-center gap-2">
+                  {i > 0 ? <span aria-hidden>/</span> : null}
+                  {c.to ? (
+                    <Link
+                      to={c.to}
+                      {...(c.params ? { params: c.params } : {})}
+                      className="transition-colors hover:text-gold"
+                    >
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <span className="text-primary-foreground/90">{c.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <p className="label-caps text-gold">{label}</p>
+            <h1 className="text-h1 mt-4 max-w-[16ch]">{title}</h1>
+            {description ? (
+              <p className="measure text-body-lg mt-5 text-primary-foreground/75">{description}</p>
+            ) : null}
+          </div>
+          {aside ? <div className="shrink-0">{aside}</div> : null}
+        </div>
+      </Container>
+    </header>
+  );
+}
