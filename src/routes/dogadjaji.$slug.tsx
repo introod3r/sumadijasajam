@@ -3,6 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
 import { EventCard } from "@/components/event/EventCard";
 import { events } from "@/data/events";
+import type { FairEvent } from "@/data/types";
 import { site } from "@/data/site";
 import {
   CATEGORY_LABELS,
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/dogadjaji/$slug")({
 });
 
 function EventDetail() {
-  const { event } = Route.useLoaderData();
+  const { event } = Route.useLoaderData() as { event: FairEvent };
   const related = sortByDate(events)
     .filter((e) => e.slug !== event.slug && e.category === event.category)
     .slice(0, 3);
