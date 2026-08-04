@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarBand } from "@/components/home/CalendarBand";
+import { FeaturedFair } from "@/components/home/FeaturedFair";
 import { Hero } from "@/components/home/Hero";
+import { NewsPreview } from "@/components/home/NewsPreview";
+import { Newsletter } from "@/components/home/Newsletter";
+import { Partners } from "@/components/home/Partners";
 import { StatsBand } from "@/components/home/StatsBand";
 import { UpcomingEvents } from "@/components/home/UpcomingEvents";
 import { VenuePreview } from "@/components/home/VenuePreview";
-import { events } from "@/data/events";
+import { events, getFeaturedEvent, getUpcomingEvents } from "@/data/events";
+import { news } from "@/data/news";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,16 +34,22 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const hero = events.find((event) => event.featured) ?? events[0]!;
-  const upcoming = events.slice(0, 4);
+  const hero = getFeaturedEvent();
+  const upcoming = getUpcomingEvents(4);
+  const featured = getFeaturedEvent();
+  const latestNews = news.slice(0, 3);
 
   return (
     <>
       <Hero event={hero} />
       <UpcomingEvents events={upcoming} />
       <CalendarBand events={events} />
+      <FeaturedFair event={featured} />
       <VenuePreview />
       <StatsBand />
+      <NewsPreview articles={latestNews} />
+      <Partners />
+      <Newsletter />
     </>
   );
 }

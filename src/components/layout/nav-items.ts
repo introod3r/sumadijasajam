@@ -1,13 +1,15 @@
 import type { LinkProps } from "@tanstack/react-router";
 
+type RoutePath = NonNullable<LinkProps["to"]>;
+
 export interface NavChild {
   label: string;
-  to: LinkProps["to"];
+  to: RoutePath;
 }
 
 export interface NavItem {
   label: string;
-  to: LinkProps["to"];
+  to: RoutePath;
   children?: NavChild[];
 }
 
