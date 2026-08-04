@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export interface Crumb {
   label: string;
   to?: NonNullable<LinkProps["to"]>;
-  params?: Record<string, string>;
+  params?: any;
 }
 
 interface PageHeroProps {
