@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section, SectionHeader } from "@/components/layout/Section";
+import { Section } from "@/components/layout/Section";
 import { Button } from "@/components/ui/button";
 import { venueSpaces } from "@/data/venue";
 import conferenceHall from "@/assets/conference-hall.jpg";
@@ -139,4 +139,3 @@ function Page() {
   );
 }
 
-void SectionHeader;
