@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
-import { Field, controlClass } from "@/components/form/Field";
+import { Field } from "@/components/form/Field";
 import { Button } from "@/components/ui/button";
 import { events } from "@/data/events";
 import { site } from "@/data/site";
@@ -242,4 +242,3 @@ function Page() {
   );
 }
 
-void controlClass;
