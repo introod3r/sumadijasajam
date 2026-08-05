@@ -112,7 +112,7 @@ function Page() {
         <div className="mt-10 grid gap-px bg-border md:grid-cols-3">
           {VALUES.map((v) => (
             <div key={v.title} className="bg-background p-6 md:p-8">
-              <h3 className="text-h4">{v.title}</h3>
+              <h3 className="font-display text-xl font-semibold">{v.title}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{v.text}</p>
             </div>
           ))}
@@ -132,7 +132,7 @@ function Page() {
         <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
           {venueSpaces.map((s) => (
             <li key={s.id} className="bg-surface p-6">
-              <h3 className="text-h4">{s.name}</h3>
+              <h3 className="font-display text-xl font-semibold">{s.name}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{s.summary}</p>
             </li>
           ))}

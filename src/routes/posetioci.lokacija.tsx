@@ -78,7 +78,7 @@ function Page() {
               {ARRIVAL.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="bg-background p-6">
                   <Icon className="h-6 w-6 text-accent" aria-hidden />
-                  <h3 className="text-h4 mt-4">{title}</h3>
+                  <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
                   <p className="mt-3 text-sm text-muted-foreground">{text}</p>
                 </div>
               ))}
