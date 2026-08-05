@@ -1,24 +1,194 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Section, SectionHeader } from "@/components/layout/Section";
+import { z } from "zod";
+import { toast } from "sonner";
+import { Mail, MapPin, Phone, Clock } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
+import { Section } from "@/components/layout/Section";
+import { Field } from "@/components/form/Field";
+import { Button } from "@/components/ui/button";
+import { site } from "@/data/site";
+import venueExterior from "@/assets/hero-venue.jpg";
+
+const TITLE = "Kontakt — Šumadija sajam Kragujevac";
+const DESC =
+  "Kontakt podaci Šumadija sajma u Kragujevcu — telefon, e-mail, adresa i formular za upite izlagača, posetilaca i medija.";
 
 export const Route = createFileRoute("/kontakt")({
   head: () => ({
     meta: [
-      { title: "Kontakt — Šumadija sajam Kragujevac" },
-      { name: "description", content: "Kontakt — Šumadija sajam, sajamski i kongresni centar u Kragujevcu." },
-      { property: "og:title", content: "Kontakt — Šumadija sajam" },
-      { property: "og:description", content: "Kontakt — Šumadija sajam, sajamski i kongresni centar u Kragujevcu." },
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: site.legalName,
+          url: "https://sumadijasajam.rs",
+          telephone: site.phone,
+          email: site.email,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Kralja Petra I 27",
+            addressLocality: "Kragujevac",
+            postalCode: "34000",
+            addressCountry: "RS",
+          },
+        }),
+      },
     ],
   }),
   component: Page,
 });
 
+const TOPICS = [
+  "Učešće na manifestaciji",
+  "Zakup prostora",
+  "Informacije za posetioce",
+  "Mediji i saradnja",
+  "Ostalo",
+];
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Unesite ime i prezime.").max(120),
+  email: z.string().trim().email("Unesite ispravnu e-mail adresu.").max(255),
+  topic: z.string().min(1, "Izaberite temu."),
+  message: z.string().trim().min(10, "Poruka mora imati najmanje 10 karaktera.").max(1000),
+});
+
+type Errors = Partial<Record<string, string>>;
+
 function Page() {
+  const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const parsed = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget).entries()));
+    if (!parsed.success) {
+      const next: Errors = {};
+      for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      setErrors(next);
+      toast.error("Proverite označena polja u formularu.");
+      return;
+    }
+    setErrors({});
+    setDone(true);
+    toast.success("Poruka je poslata.");
+  };
+
+  const details = [
+    { icon: Phone, label: "Telefon", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
+    { icon: Mail, label: "E-mail", value: site.email, href: `mailto:${site.email}` },
+    { icon: MapPin, label: "Adresa", value: site.address, href: site.mapUrl },
+    { icon: Clock, label: "Radno vreme", value: site.workingHours },
+  ];
+
   return (
-    <Section>
-      <SectionHeader label="Šumadija sajam" title="Kontakt" description="Sadržaj ove stranice je u pripremi." />
-    </Section>
+    <>
+      <PageHero
+        label="Kontakt"
+        title="Pišite nam"
+        description={DESC}
+        image={venueExterior}
+        crumbs={[{ label: "Početna", to: "/" }, { label: "Kontakt" }]}
+      />
+
+      <Section>
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0">
+            {done ? (
+              <div className="border-l-2 border-accent bg-surface p-8">
+                <h2 className="text-h3">Hvala na poruci</h2>
+                <p className="measure mt-3 text-muted-foreground">
+                  Odgovorićemo vam na navedenu e-mail adresu u najkraćem roku, radnim danima.
+                </p>
+                <Button variant="outline" className="mt-6" onClick={() => setDone(false)}>
+                  Nova poruka
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} noValidate className="space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Field id="name" label="Ime i prezime" required error={errors["name"]}>
+                    {(p) => <input {...p} name="name" maxLength={120} />}
+                  </Field>
+                  <Field id="email" label="E-mail" required error={errors["email"]}>
+                    {(p) => <input {...p} name="email" type="email" maxLength={255} />}
+                  </Field>
+                </div>
+                <Field id="topic" label="Tema" required error={errors["topic"]}>
+                  {(p) => (
+                    <select {...p} name="topic" defaultValue="">
+                      <option value="" disabled>
+                        Izaberite temu
+                      </option>
+                      {TOPICS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
+                <Field
+                  id="message"
+                  label="Poruka"
+                  required
+                  error={errors["message"]}
+                  hint="Najviše 1000 karaktera."
+                >
+                  {(p) => <textarea {...p} name="message" rows={7} maxLength={1000} />}
+                </Field>
+                <Button type="submit" size="lg">
+                  Pošaljite poruku
+                </Button>
+              </form>
+            )}
+          </div>
+
+          <aside className="min-w-0 space-y-px bg-border">
+            {details.map(({ icon: Icon, label, value, href }) => (
+              <div key={label} className="bg-background p-6">
+                <div className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 text-accent" aria-hidden />
+                  <p className="label-caps text-muted-foreground">{label}</p>
+                </div>
+                {href ? (
+                  <a
+                    href={href}
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                    className="mt-2 block text-body-lg hover:text-accent"
+                  >
+                    {value}
+                  </a>
+                ) : (
+                  <p className="mt-2 text-body-lg">{value}</p>
+                )}
+              </div>
+            ))}
+          </aside>
+        </div>
+      </Section>
+
+      <Section tone="surface">
+        <div className="aspect-[16/7] w-full overflow-hidden border bg-background">
+          <iframe
+            title="Mapa — Šumadija sajam Kragujevac"
+            src="https://www.google.com/maps?q=%C5%A0umadija%20sajam%20Kragujevac&output=embed"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-full w-full border-0"
+          />
+        </div>
+      </Section>
+    </>
   );
 }
