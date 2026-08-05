@@ -13,6 +13,8 @@ import appCss from "../styles.css?url";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
+
 
 function NotFoundComponent() {
   return (
@@ -132,6 +134,8 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      <Toaster position="top-right" />
     </QueryClientProvider>
+
   );
 }
