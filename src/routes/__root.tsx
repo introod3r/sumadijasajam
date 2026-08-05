@@ -132,6 +132,8 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      <Toaster position="top-right" />
     </QueryClientProvider>
+
   );
 }
