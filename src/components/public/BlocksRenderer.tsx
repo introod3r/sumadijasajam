@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnyBlockType, GalleryBlockType } from "@/lib/cms/blocks";
 import { PageHero } from "@/components/layout/PageHero";
 import { getFullMediaUrl } from "@/lib/api/storage";
@@ -35,6 +35,18 @@ function ProgressiveGalleryImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el) return;
+    if (el.complete) {
+      setLoaded(true);
+      if (el.naturalWidth === 0) {
+        setFailed(true);
+      }
+    }
+  }, [src]);
 
   if (failed) {
     return (
@@ -54,6 +66,7 @@ function ProgressiveGalleryImage({
         />
       )}
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         loading={eager ? undefined : "lazy"}
@@ -262,6 +275,15 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
     title?: string;
   } | null>(null);
   const [lightboxLoaded, setLightboxLoaded] = useState(false);
+  const lightboxImgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (!activeLightbox) return;
+    const el = lightboxImgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLightboxLoaded(true);
+    }
+  }, [activeLightbox?.index, activeLightbox?.images]);
 
   const handleNextPhoto = () => {
     if (!activeLightbox) return;
@@ -408,6 +430,7 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
                   />
                 )}
                 <img
+                  ref={lightboxImgRef}
                   src={getFullMediaUrl(activeLightbox.images[activeLightbox.index].url)}
                   alt={
                     activeLightbox.images[activeLightbox.index].alt ||
