@@ -130,10 +130,10 @@ function GalleryBlock({
     <div className="my-8 space-y-4 rounded-2xl border bg-card/50 p-4 sm:p-6 shadow-sm">
       {gallery.show_title !== false && gallery.title && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <h3 className="text-h3 flex items-center gap-2">
+          <h2 className="text-h3 flex items-center gap-2">
             <Images className="h-5 w-5 text-accent" aria-hidden />
             {gallery.title}
-          </h3>
+          </h2>
           <Badge variant="secondary" className="text-xs tabular-nums">
             {layout === "grid" && remaining > 0
               ? `${visibleImages.length} / ${total} fotografija`
