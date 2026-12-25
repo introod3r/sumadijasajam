@@ -3,7 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
 import { Images, X, ChevronLeft, ChevronRight, Calendar, Tag } from "lucide-react";
 import { getGalleryAlbums, GalleryAlbum, GalleryImage } from "@/lib/api/gallery";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,6 +76,31 @@ function GalleryPage() {
     );
   };
 
+  useEffect(() => {
+    if (!selectedAlbum || activePhotoIndex === null || selectedAlbum.images.length === 0) return;
+    const total = selectedAlbum.images.length;
+    if (total > 1) {
+      for (const idx of [
+        (activePhotoIndex + 1) % total,
+        activePhotoIndex === 0 ? total - 1 : activePhotoIndex - 1,
+      ]) {
+        const pre = new Image();
+        pre.src = selectedAlbum.images[idx].url;
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNextPhoto();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrevPhoto();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedAlbum, activePhotoIndex]);
+
   return (
     <>
       <PageHero
@@ -145,6 +170,8 @@ function GalleryPage() {
                     <img 
                       src={cover} 
                       alt={album.title} 
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                     />
                     <div className="absolute top-3 left-3">
@@ -214,6 +241,8 @@ function GalleryPage() {
                       <img
                         src={img.url}
                         alt={img.caption || `Slika ${index + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       {img.caption && (
@@ -242,6 +271,7 @@ function GalleryPage() {
                 <img
                   src={activeImage.url}
                   alt={activeImage.caption || "Galerija fotografija"}
+                  decoding="async"
                   className="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl"
                 />
 

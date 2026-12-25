@@ -1,30 +1,271 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnyBlockType, GalleryBlockType } from "@/lib/cms/blocks";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
 import { getFullMediaUrl } from "@/lib/api/storage";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Images, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff, Images, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+
+interface GalleryImageItem {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
 
 interface BlocksRendererProps {
   blocks: AnyBlockType[];
 }
 
+const INITIAL_GALLERY_BATCH = 12;
+const GALLERY_BATCH_STEP = 12;
+
+function ProgressiveGalleryImage({
+  src,
+  alt,
+  className,
+  eager = false,
+  hiddenInitially = false,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  eager?: boolean;
+  hiddenInitially?: boolean;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-muted text-muted-foreground">
+        <ImageOff className="h-5 w-5 opacity-50" aria-hidden />
+        <span className="text-[11px]">Slika nije dostupna</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {!loaded && (
+        <div
+          aria-hidden
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-muted via-muted/70 to-muted/40"
+        />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading={eager ? undefined : "lazy"}
+        decoding="async"
+        fetchPriority={hiddenInitially ? "low" : undefined}
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          setLoaded(true);
+          setFailed(true);
+        }}
+        className={`${className || ""} transition-opacity duration-300 ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </>
+  );
+}
+
+function GalleryBlock({
+  gallery,
+  onOpenLightbox,
+}: {
+  gallery: GalleryBlockType;
+  onOpenLightbox: (index: number) => void;
+}) {
+  const layout = gallery.layout || "grid";
+  const cols = gallery.columns || 3;
+  const total = gallery.images.length;
+  const [visibleCount, setVisibleCount] = useState(
+    layout === "grid" ? Math.min(INITIAL_GALLERY_BATCH, total) : total
+  );
+
+  const visibleImages =
+    layout === "grid" ? gallery.images.slice(0, visibleCount) : gallery.images;
+  const remaining = Math.max(0, total - visibleImages.length);
+
+  const gridColsClass =
+    cols === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : cols === 4
+      ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+      : "grid-cols-2 sm:grid-cols-3";
+
+  return (
+    <div className="my-8 space-y-4 rounded-2xl border bg-card/50 p-4 sm:p-6 shadow-sm">
+      {gallery.show_title !== false && gallery.title && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <h3 className="text-xl font-display font-bold flex items-center gap-2">
+            <Images className="h-5 w-5 text-accent" aria-hidden />
+            {gallery.title}
+          </h3>
+          <Badge variant="secondary" className="text-xs font-mono">
+            {layout === "grid" && remaining > 0
+              ? `${visibleImages.length} / ${total} fotografija`
+              : `${total} fotografija`}
+          </Badge>
+        </div>
+      )}
+
+      {/* Layout 1: Grid with progressive batching + lazy loading */}
+      {layout === "grid" && (
+        <>
+          <div className={`grid ${gridColsClass} gap-3 sm:gap-4`}>
+            {visibleImages.map((img, i) => (
+              <button
+                key={`${img.url}-${i}`}
+                type="button"
+                onClick={() => onOpenLightbox(i)}
+                aria-label={
+                  img.alt || img.caption || `Otvori fotografiju ${i + 1} od ${total}`
+                }
+                style={
+                  i >= 6
+                    ? {
+                        contentVisibility: "auto",
+                        containIntrinsicSize: "auto none auto 180px",
+                      }
+                    : undefined
+                }
+                className="group relative aspect-video w-full rounded-xl overflow-hidden bg-muted border text-left cursor-pointer hover:border-accent hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <ProgressiveGalleryImage
+                  src={getFullMediaUrl(img.url)}
+                  alt={img.alt || `Galerija ${i + 1}`}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                {gallery.show_captions !== false && img.caption && (
+                  <div className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-xs p-2 truncate">
+                    {img.caption}
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="bg-background/90 text-foreground px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+                    Uvećaj
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {remaining > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  setVisibleCount((prev) => Math.min(total, prev + GALLERY_BATCH_STEP))
+                }
+                className="gap-2"
+              >
+                <Images className="h-4 w-4 text-accent" aria-hidden />
+                Prikaži još ({Math.min(GALLERY_BATCH_STEP, remaining)} od preostalih {remaining})
+              </Button>
+              {remaining > GALLERY_BATCH_STEP && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setVisibleCount(total)}
+                  className="text-muted-foreground"
+                >
+                  Prikaži sve ({total})
+                </Button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Layout 2: Featured (Main large picture + thumbnails below) */}
+      {layout === "featured" && (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => onOpenLightbox(0)}
+            aria-label={gallery.images[0].alt || "Otvori glavnu fotografiju"}
+            className="group relative aspect-[21/9] sm:aspect-[16/7] w-full rounded-xl overflow-hidden bg-muted border text-left cursor-pointer hover:border-accent shadow-sm"
+          >
+            <ProgressiveGalleryImage
+              src={getFullMediaUrl(gallery.images[0].url)}
+              alt={gallery.images[0].alt || "Glavna fotografija"}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            {gallery.images[0].caption && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white p-4 text-sm font-medium">
+                {gallery.images[0].caption}
+              </div>
+            )}
+          </button>
+
+          {total > 1 && (
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {gallery.images.slice(1).map((img, i) => (
+                <button
+                  key={`${img.url}-${i}`}
+                  type="button"
+                  onClick={() => onOpenLightbox(i + 1)}
+                  aria-label={img.alt || `Minijatura ${i + 2}`}
+                  className="aspect-video w-full rounded-lg overflow-hidden border bg-muted cursor-pointer hover:opacity-80 transition-opacity relative group"
+                >
+                  <ProgressiveGalleryImage
+                    src={getFullMediaUrl(img.url)}
+                    alt={img.alt || `Minijatura ${i + 2}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Layout 3: Carousel / Slider (Horizontal Scroll) */}
+      {layout === "carousel" && (
+        <div className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x scrollbar-thin">
+          {gallery.images.map((img, i) => (
+            <button
+              key={`${img.url}-${i}`}
+              type="button"
+              onClick={() => onOpenLightbox(i)}
+              aria-label={img.alt || `Slika ${i + 1}`}
+              className="snap-start shrink-0 w-72 sm:w-80 aspect-video rounded-xl overflow-hidden border bg-muted text-left cursor-pointer hover:border-accent hover:shadow-md transition-all relative group"
+            >
+              <ProgressiveGalleryImage
+                src={getFullMediaUrl(img.url)}
+                alt={img.alt || `Slika ${i + 1}`}
+                hiddenInitially={i >= 3}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              {gallery.show_captions !== false && img.caption && (
+                <div className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-xs p-2 truncate">
+                  {img.caption}
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function BlocksRenderer({ blocks }: BlocksRendererProps) {
   const [activeLightbox, setActiveLightbox] = useState<{
-    images: { url: string; alt?: string; caption?: string }[];
+    images: GalleryImageItem[];
     index: number;
     title?: string;
   } | null>(null);
-
-  if (!blocks || blocks.length === 0) {
-    return null;
-  }
+  const [lightboxLoaded, setLightboxLoaded] = useState(false);
 
   const handleNextPhoto = () => {
     if (!activeLightbox) return;
+    setLightboxLoaded(false);
     setActiveLightbox((prev) =>
       prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null
     );
@@ -32,6 +273,7 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
 
   const handlePrevPhoto = () => {
     if (!activeLightbox) return;
+    setLightboxLoaded(false);
     setActiveLightbox((prev) =>
       prev
         ? {
@@ -41,6 +283,37 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
         : null
     );
   };
+
+  // Keyboard navigation + adjacent image preloading while Lightbox is open
+  useEffect(() => {
+    if (!activeLightbox || activeLightbox.images.length === 0) return;
+
+    const total = activeLightbox.images.length;
+    if (total > 1) {
+      const nextIdx = (activeLightbox.index + 1) % total;
+      const prevIdx = activeLightbox.index === 0 ? total - 1 : activeLightbox.index - 1;
+      for (const idx of [nextIdx, prevIdx]) {
+        const pre = new Image();
+        pre.src = getFullMediaUrl(activeLightbox.images[idx].url);
+      }
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNextPhoto();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrevPhoto();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeLightbox]);
+
+  if (!blocks || blocks.length === 0) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-6 w-full">
@@ -75,10 +348,12 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
 
           case "image":
             return (
-              <figure key={index} className="w-full rounded-2xl overflow-hidden border shadow-sm my-6">
+              <figure key={index} className="w-full rounded-2xl overflow-hidden border shadow-sm my-6 bg-muted relative">
                 <img
                   src={getFullMediaUrl(block.image_url)}
                   alt={block.alt_text || "Slika"}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto object-cover max-h-[60vh]"
                 />
                 {block.caption && (
@@ -93,145 +368,19 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
             const gallery = block as GalleryBlockType;
             if (!gallery.images || gallery.images.length === 0) return null;
 
-            const layout = gallery.layout || "grid";
-            const cols = gallery.columns || 3;
-            const gridColsClass =
-              cols === 2
-                ? "grid-cols-1 sm:grid-cols-2"
-                : cols === 4
-                ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
-                : "grid-cols-2 sm:grid-cols-3";
-
             return (
-              <div key={index} className="my-8 space-y-4 rounded-2xl border bg-card/50 p-6 shadow-sm">
-                {gallery.show_title !== false && gallery.title && (
-                  <div className="flex items-center justify-between border-b pb-3">
-                    <h3 className="text-xl font-display font-bold flex items-center gap-2">
-                      <Images className="h-5 w-5 text-accent" />
-                      {gallery.title}
-                    </h3>
-                    <Badge variant="secondary" className="text-xs">
-                      {gallery.images.length} fotografija
-                    </Badge>
-                  </div>
-                )}
-
-                {/* Layout 1: Grid */}
-                {layout === "grid" && (
-                  <div className={`grid ${gridColsClass} gap-3 sm:gap-4`}>
-                    {gallery.images.map((img, i) => (
-                      <div
-                        key={i}
-                        onClick={() =>
-                          setActiveLightbox({
-                            images: gallery.images,
-                            index: i,
-                            title: gallery.title,
-                          })
-                        }
-                        className="group relative aspect-video rounded-xl overflow-hidden bg-muted border cursor-pointer hover:border-accent hover:shadow-md transition-all"
-                      >
-                        <img
-                          src={getFullMediaUrl(img.url)}
-                          alt={img.alt || `Galerija ${i + 1}`}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        {gallery.show_captions !== false && img.caption && (
-                          <div className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-xs p-2 truncate">
-                            {img.caption}
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="bg-background/90 text-foreground px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-                            Uvećaj 🔍
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Layout 2: Featured (Main large picture + thumbnails below) */}
-                {layout === "featured" && (
-                  <div className="space-y-3">
-                    <div
-                      onClick={() =>
-                        setActiveLightbox({
-                          images: gallery.images,
-                          index: 0,
-                          title: gallery.title,
-                        })
-                      }
-                      className="group relative aspect-[21/9] sm:aspect-[16/7] rounded-xl overflow-hidden bg-muted border cursor-pointer hover:border-accent shadow-sm"
-                    >
-                      <img
-                        src={getFullMediaUrl(gallery.images[0].url)}
-                        alt={gallery.images[0].alt || "Glavna fotografija"}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {gallery.images[0].caption && (
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white p-4 text-sm font-medium">
-                          {gallery.images[0].caption}
-                        </div>
-                      )}
-                    </div>
-
-                    {gallery.images.length > 1 && (
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        {gallery.images.slice(1).map((img, i) => (
-                          <div
-                            key={i}
-                            onClick={() =>
-                              setActiveLightbox({
-                                images: gallery.images,
-                                index: i + 1,
-                                title: gallery.title,
-                              })
-                            }
-                            className="aspect-video rounded-lg overflow-hidden border bg-muted cursor-pointer hover:opacity-80 transition-opacity relative group"
-                          >
-                            <img
-                              src={getFullMediaUrl(img.url)}
-                              alt={img.alt || `Minijatura ${i + 2}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Layout 3: Carousel / Slider (Horizontal Scroll) */}
-                {layout === "carousel" && (
-                  <div className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x scrollbar-thin">
-                    {gallery.images.map((img, i) => (
-                      <div
-                        key={i}
-                        onClick={() =>
-                          setActiveLightbox({
-                            images: gallery.images,
-                            index: i,
-                            title: gallery.title,
-                          })
-                        }
-                        className="snap-start shrink-0 w-72 sm:w-80 aspect-video rounded-xl overflow-hidden border bg-muted cursor-pointer hover:border-accent hover:shadow-md transition-all relative group"
-                      >
-                        <img
-                          src={getFullMediaUrl(img.url)}
-                          alt={img.alt || `Slika ${i + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        {gallery.show_captions !== false && img.caption && (
-                          <div className="absolute inset-x-0 bottom-0 bg-black/70 text-white text-xs p-2 truncate">
-                            {img.caption}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <GalleryBlock
+                key={index}
+                gallery={gallery}
+                onOpenLightbox={(i) => {
+                  setLightboxLoaded(false);
+                  setActiveLightbox({
+                    images: gallery.images,
+                    index: i,
+                    title: gallery.title,
+                  });
+                }}
+              />
             );
           }
 
@@ -246,9 +395,18 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
         onOpenChange={(open) => !open && setActiveLightbox(null)}
       >
         <DialogContent className="max-w-6xl p-2 bg-black/95 border-neutral-800 text-white flex flex-col justify-center">
+          <DialogTitle className="sr-only">
+            {activeLightbox?.title || "Pregled fotografije"}
+          </DialogTitle>
           {activeLightbox && activeLightbox.images[activeLightbox.index] && (
             <div className="relative flex flex-col items-center">
-              <div className="relative max-h-[75vh] w-full flex items-center justify-center overflow-hidden">
+              <div className="relative min-h-[240px] max-h-[75vh] w-full flex items-center justify-center overflow-hidden">
+                {!lightboxLoaded && (
+                  <Loader2
+                    className="absolute h-8 w-8 animate-spin text-white/70"
+                    aria-label="Učitavanje slike"
+                  />
+                )}
                 <img
                   src={getFullMediaUrl(activeLightbox.images[activeLightbox.index].url)}
                   alt={
@@ -256,22 +414,31 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
                     activeLightbox.images[activeLightbox.index].caption ||
                     "Slika"
                   }
-                  className="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl"
+                  decoding="async"
+                  onLoad={() => setLightboxLoaded(true)}
+                  onError={() => setLightboxLoaded(true)}
+                  className={`max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl transition-opacity duration-200 ${
+                    lightboxLoaded ? "opacity-100" : "opacity-0"
+                  }`}
                 />
 
                 {activeLightbox.images.length > 1 && (
                   <>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label="Prethodna fotografija"
                       onClick={handlePrevPhoto}
                       className="absolute left-2 text-white hover:bg-white/20 rounded-full h-10 w-10"
                     >
                       <ChevronLeft className="h-6 w-6" />
                     </Button>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label="Sledeća fotografija"
                       onClick={handleNextPhoto}
                       className="absolute right-2 text-white hover:bg-white/20 rounded-full h-10 w-10"
                     >
