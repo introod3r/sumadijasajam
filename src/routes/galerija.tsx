@@ -3,6 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
 import { Images, X, ChevronLeft, ChevronRight, Calendar, Tag } from "lucide-react";
 import { getGalleryAlbums, GalleryAlbum, GalleryImage } from "@/lib/api/gallery";
+import { getFullMediaUrl, getOptimizedMediaUrl } from "@/lib/api/storage";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,11 @@ function GalleryPage() {
         activePhotoIndex === 0 ? total - 1 : activePhotoIndex - 1,
       ]) {
         const pre = new Image();
-        pre.src = selectedAlbum.images[idx].url;
+        pre.src = getOptimizedMediaUrl(selectedAlbum.images[idx].url, {
+          width: 1600,
+          height: 1200,
+          quality: 84,
+        });
       }
     }
     const onKeyDown = (e: KeyboardEvent) => {
@@ -168,10 +173,16 @@ function GalleryPage() {
                 >
                   <div className="relative aspect-video overflow-hidden bg-muted">
                     <img 
-                      src={cover} 
+                      src={getOptimizedMediaUrl(cover, { width: 640, height: 360 })} 
                       alt={album.title} 
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        const fallback = getFullMediaUrl(cover);
+                        if (fallback && e.currentTarget.src !== fallback) {
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                     />
                     <div className="absolute top-3 left-3">
@@ -239,10 +250,16 @@ function GalleryPage() {
                       className="group relative aspect-video rounded-xl overflow-hidden bg-muted cursor-pointer hover:shadow-md transition-all"
                     >
                       <img
-                        src={img.url}
+                        src={getOptimizedMediaUrl(img.url, { width: 640, height: 360 })}
                         alt={img.caption || `Slika ${index + 1}`}
                         loading="lazy"
                         decoding="async"
+                        onError={(e) => {
+                          const fallback = getFullMediaUrl(img.url);
+                          if (fallback && e.currentTarget.src !== fallback) {
+                            e.currentTarget.src = fallback;
+                          }
+                        }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       {img.caption && (
@@ -269,9 +286,15 @@ function GalleryPage() {
             <div className="relative flex flex-col items-center">
               <div className="relative max-h-[75vh] w-full flex items-center justify-center overflow-hidden">
                 <img
-                  src={activeImage.url}
+                  src={getOptimizedMediaUrl(activeImage.url, { width: 1600, height: 1200, quality: 84 })}
                   alt={activeImage.caption || "Galerija fotografija"}
                   decoding="async"
+                  onError={(e) => {
+                    const fallback = getFullMediaUrl(activeImage.url);
+                    if (fallback && e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
                   className="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl"
                 />
 

@@ -22,6 +22,55 @@ export function getFullMediaUrl(path: string | null | undefined): string {
   return `${base}/${path}`;
 }
 
+export interface ImageOptimizeOptions {
+  width: number;
+  height?: number;
+  quality?: number;
+  format?: "webp" | "avif" | "jpeg";
+}
+
+/**
+ * Generates a resized WebP URL via self-hosted imgproxy for MinIO S3 assets.
+ * Falls back cleanly to the original URL when imgproxy is not configured or source is external.
+ */
+export function getOptimizedMediaUrl(
+  path: string | null | undefined,
+  options: ImageOptimizeOptions
+): string {
+  const fullUrl = getFullMediaUrl(path);
+  if (!fullUrl) return "";
+
+  const imgproxyBase = (
+    import.meta.env.VITE_IMGPROXY_URL ||
+    (typeof process !== "undefined" ? process.env["IMGPROXY_URL"] : undefined) ||
+    ""
+  ).replace(/\/$/, "");
+
+  const minioBase = (
+    import.meta.env.VITE_MINIO_PUBLIC_URL ||
+    "https://s3.sumadijasajam.rs/wp-media"
+  ).replace(/\/$/, "");
+
+  let minioOrigin = "https://s3.sumadijasajam.rs";
+  try {
+    minioOrigin = new URL(minioBase).origin;
+  } catch {
+    minioOrigin = minioBase.split("/wp-media")[0];
+  }
+
+  // Only route whitelisted MinIO S3 assets through imgproxy
+  if (!imgproxyBase || !fullUrl.startsWith(minioOrigin)) {
+    return fullUrl;
+  }
+
+  const width = Math.max(1, Math.round(options.width));
+  const height = options.height ? Math.max(1, Math.round(options.height)) : 0;
+  const quality = options.quality ?? 78;
+  const format = options.format ?? "webp";
+
+  return `${imgproxyBase}/insecure/rs:fit:${width}:${height}/q:${quality}/plain/${encodeURIComponent(fullUrl)}@${format}`;
+}
+
 export async function uploadMedia(file: File, folder: string = "uploads"): Promise<{ data: MediaFile | null; error: Error | null }> {
   try {
     const fileExt = file.name.split('.').pop();

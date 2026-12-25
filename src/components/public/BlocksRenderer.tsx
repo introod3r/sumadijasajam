@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnyBlockType, GalleryBlockType } from "@/lib/cms/blocks";
 import { PageHero } from "@/components/layout/PageHero";
-import { getFullMediaUrl } from "@/lib/api/storage";
+import { getFullMediaUrl, getOptimizedMediaUrl } from "@/lib/api/storage";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ImageOff, Images, Loader2 } from "lucide-react";
@@ -22,12 +22,14 @@ const GALLERY_BATCH_STEP = 12;
 
 function ProgressiveGalleryImage({
   src,
+  fallbackSrc,
   alt,
   className,
   eager = false,
   hiddenInitially = false,
 }: {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   className?: string;
   eager?: boolean;
@@ -35,18 +37,28 @@ function ProgressiveGalleryImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(src);
   const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
 
   useEffect(() => {
     const el = imgRef.current;
     if (!el) return;
     if (el.complete) {
-      setLoaded(true);
-      if (el.naturalWidth === 0) {
+      if (el.naturalWidth > 0) {
+        setLoaded(true);
+      } else if (fallbackSrc && currentSrc !== fallbackSrc) {
+        setCurrentSrc(fallbackSrc);
+      } else {
+        setLoaded(true);
         setFailed(true);
       }
     }
-  }, [src]);
+  }, [currentSrc, fallbackSrc]);
 
   if (failed) {
     return (
@@ -67,13 +79,17 @@ function ProgressiveGalleryImage({
       )}
       <img
         ref={imgRef}
-        src={src}
+        src={currentSrc}
         alt={alt}
         loading={eager ? undefined : "lazy"}
         decoding="async"
         fetchPriority={hiddenInitially ? "low" : undefined}
         onLoad={() => setLoaded(true)}
         onError={() => {
+          if (fallbackSrc && currentSrc !== fallbackSrc) {
+            setCurrentSrc(fallbackSrc);
+            return;
+          }
           setLoaded(true);
           setFailed(true);
         }}
@@ -149,7 +165,8 @@ function GalleryBlock({
                 className="group relative aspect-video w-full rounded-xl overflow-hidden bg-muted border text-left cursor-pointer hover:border-accent hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <ProgressiveGalleryImage
-                  src={getFullMediaUrl(img.url)}
+                  src={getOptimizedMediaUrl(img.url, { width: 640, height: 360 })}
+                  fallbackSrc={getFullMediaUrl(img.url)}
                   alt={img.alt || `Galerija ${i + 1}`}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -205,7 +222,8 @@ function GalleryBlock({
             className="group relative aspect-[21/9] sm:aspect-[16/7] w-full rounded-xl overflow-hidden bg-muted border text-left cursor-pointer hover:border-accent shadow-sm"
           >
             <ProgressiveGalleryImage
-              src={getFullMediaUrl(gallery.images[0].url)}
+              src={getOptimizedMediaUrl(gallery.images[0].url, { width: 1280, height: 720 })}
+              fallbackSrc={getFullMediaUrl(gallery.images[0].url)}
               alt={gallery.images[0].alt || "Glavna fotografija"}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
@@ -227,7 +245,8 @@ function GalleryBlock({
                   className="aspect-video w-full rounded-lg overflow-hidden border bg-muted cursor-pointer hover:opacity-80 transition-opacity relative group"
                 >
                   <ProgressiveGalleryImage
-                    src={getFullMediaUrl(img.url)}
+                    src={getOptimizedMediaUrl(img.url, { width: 360, height: 202 })}
+                    fallbackSrc={getFullMediaUrl(img.url)}
                     alt={img.alt || `Minijatura ${i + 2}`}
                     className="w-full h-full object-cover"
                   />
@@ -250,7 +269,8 @@ function GalleryBlock({
               className="snap-start shrink-0 w-72 sm:w-80 aspect-video rounded-xl overflow-hidden border bg-muted text-left cursor-pointer hover:border-accent hover:shadow-md transition-all relative group"
             >
               <ProgressiveGalleryImage
-                src={getFullMediaUrl(img.url)}
+                src={getOptimizedMediaUrl(img.url, { width: 640, height: 360 })}
+                fallbackSrc={getFullMediaUrl(img.url)}
                 alt={img.alt || `Slika ${i + 1}`}
                 hiddenInitially={i >= 3}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -316,7 +336,11 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
       const prevIdx = activeLightbox.index === 0 ? total - 1 : activeLightbox.index - 1;
       for (const idx of [nextIdx, prevIdx]) {
         const pre = new Image();
-        pre.src = getFullMediaUrl(activeLightbox.images[idx].url);
+        pre.src = getOptimizedMediaUrl(activeLightbox.images[idx].url, {
+          width: 1600,
+          height: 1200,
+          quality: 84,
+        });
       }
     }
 
@@ -372,7 +396,7 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
             return (
               <figure key={index} className="w-full rounded-2xl overflow-hidden border shadow-sm my-6 bg-muted relative">
                 <img
-                  src={getFullMediaUrl(block.image_url)}
+                  src={getOptimizedMediaUrl(block.image_url, { width: 1280 })}
                   alt={block.alt_text || "Slika"}
                   loading="lazy"
                   decoding="async"
@@ -431,7 +455,11 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
                 )}
                 <img
                   ref={lightboxImgRef}
-                  src={getFullMediaUrl(activeLightbox.images[activeLightbox.index].url)}
+                  src={getOptimizedMediaUrl(activeLightbox.images[activeLightbox.index].url, {
+                    width: 1600,
+                    height: 1200,
+                    quality: 84,
+                  })}
                   alt={
                     activeLightbox.images[activeLightbox.index].alt ||
                     activeLightbox.images[activeLightbox.index].caption ||
@@ -439,7 +467,16 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
                   }
                   decoding="async"
                   onLoad={() => setLightboxLoaded(true)}
-                  onError={() => setLightboxLoaded(true)}
+                  onError={(e) => {
+                    const fallback = getFullMediaUrl(
+                      activeLightbox.images[activeLightbox.index].url
+                    );
+                    if (e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                      return;
+                    }
+                    setLightboxLoaded(true);
+                  }}
                   className={`max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl transition-opacity duration-200 ${
                     lightboxLoaded ? "opacity-100" : "opacity-0"
                   }`}
