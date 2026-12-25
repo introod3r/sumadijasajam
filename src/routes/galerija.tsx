@@ -197,9 +197,9 @@ function GalleryPage() {
                     </div>
                   </div>
                   <div className="p-5">
-                    <h3 className="font-display font-semibold text-lg leading-tight group-hover:text-accent transition-colors">
+                    <h2 className="text-h4 leading-tight group-hover:text-accent transition-colors">
                       {album.title}
-                    </h3>
+                    </h2>
                     <div className="flex items-center justify-between text-muted-foreground text-xs mt-2.5">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5" />
@@ -225,7 +225,7 @@ function GalleryPage() {
                   <Badge variant="outline">{selectedAlbum.category}</Badge>
                   <span className="text-xs text-muted-foreground">• {selectedAlbum.date}</span>
                 </div>
-                <DialogTitle className="text-2xl sm:text-3xl font-display font-bold pt-1">
+                <DialogTitle className="text-h2 pt-1">
                   {selectedAlbum.title}
                 </DialogTitle>
                 {selectedAlbum.description && (
@@ -327,7 +327,7 @@ function GalleryPage() {
                   <p className="text-sm font-medium text-white/90">{activeImage.caption}</p>
                 )}
                 {selectedAlbum && (
-                  <p className="text-xs text-white/60 font-mono">
+                  <p className="text-xs text-white/60 tabular-nums">
                     {activePhotoIndex! + 1} / {selectedAlbum.images.length}
                   </p>
                 )}

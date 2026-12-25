@@ -354,7 +354,7 @@ export function applyThemeCssVariables(
         footer.bg-primary { background-color: ${settings.colors.footerBg} !important; }
       ` : ""}
       ${settings.typography?.displayFont ? `
-        .font-display { font-family: "${settings.typography.displayFont}", sans-serif !important; }
+        h1, h2, h3, h4, h5, h6, .font-display { font-family: "${settings.typography.displayFont}", sans-serif !important; }
       ` : ""}
       ${settings.typography?.sansFont ? `
         .font-sans, body { font-family: "${settings.typography.sansFont}", sans-serif !important; }

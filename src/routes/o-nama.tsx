@@ -139,7 +139,7 @@ function Page() {
         <div className="mt-10 grid gap-px bg-border md:grid-cols-3">
           {VALUES.map((v) => (
             <div key={v.title} className="bg-background p-6 md:p-8">
-              <h3 className="font-display text-xl font-semibold">{v.title}</h3>
+              <h3 className="text-h4">{v.title}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{v.text}</p>
             </div>
           ))}
@@ -159,7 +159,7 @@ function Page() {
         <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
           {venueSpaces.map((s) => (
             <li key={s.id} className="bg-surface p-6">
-              <h3 className="font-display text-xl font-semibold">{s.name}</h3>
+              <h3 className="text-h4">{s.name}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{s.summary}</p>
             </li>
           ))}
@@ -180,7 +180,7 @@ function Page() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="h-2 w-2 rounded-full bg-accent" />
-                  <h3 className="text-xl font-display font-bold">{dept.name}</h3>
+                  <h3 className="text-h3">{dept.name}</h3>
                 </div>
                 {dept.description && (
                   <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
@@ -193,7 +193,7 @@ function Page() {
                     <div key={member.name} className="p-3.5 rounded-lg bg-background border border-border/80 text-sm">
                       <p className="font-bold text-foreground">{member.name}</p>
                       <p className="text-xs text-accent font-medium mt-0.5">{member.role}</p>
-                      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
+                      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
                         {member.phone && (
                           <a href={`tel:${member.phone.replace(/\s/g, "")}`} className="hover:text-accent">
                             Tel: {member.phone}

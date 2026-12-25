@@ -157,7 +157,7 @@ export function Header() {
                                     <span aria-hidden className="inline-block h-3 w-1 -skew-x-[30deg] bg-accent shrink-0" />
                                     Centar za izlagače
                                   </div>
-                                  <h3 className="text-2xl font-bold text-white uppercase tracking-wider font-display">{item.megamenuTopBanner.title}</h3>
+                                  <p className="text-h3 font-bold text-white uppercase tracking-wider font-display">{item.megamenuTopBanner.title}</p>
                                   <p className="mt-1 text-xs font-medium text-white/80 max-w-md leading-relaxed">
                                     {item.megamenuTopBanner.description}
                                   </p>
@@ -176,9 +176,9 @@ export function Header() {
                           <div className="p-8 grid grid-cols-3 gap-8">
                             {item.groups.map((group) => (
                               <div key={group.label}>
-                                <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <p className="mb-4 label-caps text-muted-foreground">
                                   {group.label}
-                                </h4>
+                                </p>
                                 <ul className="flex flex-col gap-3">
                                   {group.children.map((child) => (
                                     <li key={child.label}>
@@ -215,7 +215,7 @@ export function Header() {
                                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                                   Šumadija Sajam
                                 </div>
-                                <h3 className="text-xl font-bold font-display text-white tracking-tight">{item.label}</h3>
+                                <p className="text-h3 text-white">{item.label}</p>
                                 <p className="text-xs font-medium leading-relaxed text-white/80">
                                   {item.description}
                                 </p>
@@ -254,9 +254,9 @@ export function Header() {
                             {/* Dynamic Upcoming Events inside "Događaji" Mega Menu */}
                             {item.label === "Događaji" && featuredNavEvents.length > 0 && (
                               <div className="mt-6 border-t border-border pt-4">
-                                <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <p className="mb-3 label-caps text-muted-foreground">
                                   Predstojeći događaji
-                                </h4>
+                                </p>
                                 <ul className="grid gap-2">
                                   {featuredNavEvents.map((feat) => (
                                     <li key={feat.id}>

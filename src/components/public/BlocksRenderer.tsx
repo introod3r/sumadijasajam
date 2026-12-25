@@ -130,11 +130,11 @@ function GalleryBlock({
     <div className="my-8 space-y-4 rounded-2xl border bg-card/50 p-4 sm:p-6 shadow-sm">
       {gallery.show_title !== false && gallery.title && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <h3 className="text-xl font-display font-bold flex items-center gap-2">
+          <h3 className="text-h3 flex items-center gap-2">
             <Images className="h-5 w-5 text-accent" aria-hidden />
             {gallery.title}
           </h3>
-          <Badge variant="secondary" className="text-xs font-mono">
+          <Badge variant="secondary" className="text-xs tabular-nums">
             {layout === "grid" && remaining > 0
               ? `${visibleImages.length} / ${total} fotografija`
               : `${total} fotografija`}
@@ -369,6 +369,7 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
             return (
               <PageHero
                 key={index}
+                as="h2"
                 label={block.subtitle || "Šumadija sajam"}
                 title={block.title}
                 description={block.cta_label ? `Akcija: ${block.cta_label}` : undefined}
@@ -380,12 +381,12 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
           case "richText":
             return (
               <div key={index} className="w-full">
-                <div className="prose prose-slate max-w-none dark:prose-invert prose-p:leading-relaxed text-base md:text-lg text-foreground/80">
+                <div className="rich-text">
                   {block.content.includes("<") ? (
                     <div dangerouslySetInnerHTML={{ __html: block.content }} />
                   ) : (
                     block.content.split("\n").map((paragraph, i) =>
-                      paragraph.trim() ? <p key={i}>{paragraph}</p> : <br key={i} />
+                      paragraph.trim() ? <p key={i}>{paragraph}</p> : null
                     )
                   )}
                 </div>
@@ -514,7 +515,7 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
                     {activeLightbox.images[activeLightbox.index].caption}
                   </p>
                 )}
-                <p className="text-xs text-white/60 font-mono">
+                <p className="text-xs text-white/60 tabular-nums">
                   {activeLightbox.index + 1} / {activeLightbox.images.length}
                 </p>
               </div>

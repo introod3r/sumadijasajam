@@ -116,7 +116,7 @@ function AccreditationPage() {
       <Container className="max-w-4xl">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="label-caps text-accent mb-2 block font-bold">Posetioci i Mediji</span>
-          <h1 className="text-display text-3xl sm:text-4xl font-bold tracking-tight">
+          <h1 className="text-h1">
             Akreditacija za Sajam
           </h1>
           <p className="text-muted-foreground mt-3 text-sm sm:text-base leading-relaxed">
@@ -131,7 +131,7 @@ function AccreditationPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold font-display text-foreground">
+              <h2 className="text-h2 text-foreground">
                 Akreditacija je Odobrena
               </h2>
               <p className="text-xs text-muted-foreground mt-1">
@@ -147,7 +147,7 @@ function AccreditationPage() {
               </div>
 
               <div>
-                <h3 className="text-xl font-bold font-display text-foreground">{accreditation.full_name}</h3>
+                <h3 className="text-h3 text-foreground">{accreditation.full_name}</h3>
                 <p className="text-sm font-semibold text-accent">{accreditation.company_or_media}</p>
                 {accreditation.job_title && <p className="text-xs text-muted-foreground">{accreditation.job_title}</p>}
               </div>

@@ -18,6 +18,7 @@ interface PageHeroProps {
   image?: string;
   aside?: ReactNode;
   className?: string;
+  as?: "h1" | "h2";
 }
 
 export function PageHero({
@@ -28,6 +29,7 @@ export function PageHero({
   image,
   aside,
   className,
+  as: HeadingTag = "h1",
 }: PageHeroProps) {
   return (
     <header
@@ -71,7 +73,9 @@ export function PageHero({
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div className="min-w-0">
             <p className="label-caps text-gold">{label}</p>
-            <h1 className="text-h1 mt-4 max-w-[16ch]">{title}</h1>
+            <HeadingTag className={cn(HeadingTag === "h1" ? "text-h1" : "text-h2", "mt-4 max-w-[24ch]")}>
+              {title}
+            </HeadingTag>
             {description ? (
               <p className="measure text-body-lg mt-5 text-primary-foreground/75">{description}</p>
             ) : null}

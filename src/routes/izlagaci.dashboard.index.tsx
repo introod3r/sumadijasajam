@@ -62,7 +62,7 @@ function ExhibitorDashboardLookupPage() {
             <Sparkles className="h-3.5 w-3.5" />
             Portal za Izlagače
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-foreground">
+          <h1 className="text-h1 text-foreground">
             Pronađite vaš Izlagački Dashboard
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
@@ -144,7 +144,7 @@ function ExhibitorDashboardLookupPage() {
 
         {/* CTA to submit */}
         <div className="rounded-2xl border bg-muted/30 p-6 text-center space-y-3">
-          <h3 className="font-bold text-base text-foreground">Još uvek niste poslali promo materijal?</h3>
+          <h2 className="text-h4 text-foreground">Još uvek niste poslali promo materijal?</h2>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
             Predstavite vašu firmu u sajamskom katalogu i na zvaničnim društvenim mrežama Šumadija sajma.
           </p>

@@ -238,7 +238,7 @@ function ExhibitorDashboardPage() {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl md:text-3xl font-extrabold font-display tracking-tight text-foreground">
+                <h1 className="text-h1 text-foreground">
                   {material.company_name}
                 </h1>
                 <Badge variant="outline" className={`font-bold text-xs uppercase px-2.5 py-0.5 rounded-full border ${currentStatus.color}`}>
@@ -277,10 +277,10 @@ function ExhibitorDashboardPage() {
 
         {/* Progress Step Indicator */}
         <div className="rounded-2xl border bg-card p-6 shadow-xs space-y-4">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+          <h2 className="label-caps text-muted-foreground flex items-center gap-2">
             <Clock className="h-4 w-4 text-accent" />
             Status obrade materijala
-          </h3>
+          </h2>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
             <div className={`p-4 rounded-xl border flex items-start gap-3 transition-all ${
@@ -337,7 +337,7 @@ function ExhibitorDashboardPage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between flex-wrap gap-4 border-b pb-3">
             <div>
-              <h2 className="text-xl font-bold font-display text-foreground flex items-center gap-2">
+              <h2 className="text-h3 text-foreground flex items-center gap-2">
                 <Layers className="h-5 w-5 text-accent" />
                 Pregled i preuzimanje poslatih materijala
               </h2>
@@ -509,7 +509,7 @@ function ExhibitorDashboardPage() {
           {/* Text Description for Posts */}
           <div className="rounded-2xl border bg-card p-6 space-y-3 lg:col-span-2 shadow-xs">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
+              <h3 className="text-h4 text-foreground flex items-center gap-2">
                 <Globe className="h-4 w-4 text-accent" />
                 Tekst za objavu na mrežama i u katalogu
               </h3>
@@ -534,7 +534,7 @@ function ExhibitorDashboardPage() {
 
           {/* Contact & Social Links */}
           <div className="rounded-2xl border bg-card p-6 space-y-4 shadow-xs">
-            <h3 className="font-bold text-sm text-foreground">Kontakt podaci & Mreže</h3>
+            <h3 className="text-h4 text-foreground">Kontakt podaci & Mreže</h3>
 
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -583,7 +583,7 @@ function ExhibitorDashboardPage() {
         {/* Support Banner */}
         <div className="rounded-2xl border bg-accent/5 border-accent/20 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
-            <h4 className="font-bold text-sm text-foreground">Potrebna vam je izmena ili imate dodatnih pitanja?</h4>
+            <h3 className="text-h4 text-foreground">Potrebna vam je izmena ili imate dodatnih pitanja?</h3>
             <p className="text-xs text-muted-foreground">
               Naša PR i marketing služba vam stoji na raspolaganju svakog radnog dana od 08:00 do 16:00.
             </p>

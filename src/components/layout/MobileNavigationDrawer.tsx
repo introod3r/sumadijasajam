@@ -225,9 +225,9 @@ export function MobileNavigationDrawer({ open, onClose }: MobileNavigationDrawer
           {featuredNavEvents.length > 0 && (
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-primary-foreground/70">
+                <p className="label-caps text-primary-foreground/70">
                   Predstojeći sajmovi
-                </h4>
+                </p>
                 <Link
                   to="/dogadjaji"
                   onClick={onClose}

@@ -106,15 +106,15 @@ function PublicDocumentsPage() {
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-foreground">
+              <h2 className="text-h4 text-foreground">
                 Zvanični registar javnih akata preduzeća
-              </h3>
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground max-w-2xl leading-relaxed">
                 U skladu sa Zakonom o javnim nabavkama i načelima transparentnosti gradskih preduzeća, svi oglasi, konkursne dokumentacije i odluke dostupni su za javni uvid i preuzimanje.
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2 text-xs font-mono text-muted-foreground bg-background px-4 py-2 rounded-xl border">
+          <div className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground bg-background px-4 py-2 rounded-xl border">
             <Building2 className="h-4 w-4 text-accent" />
             <span>Ukupno objavljenih akata: <strong className="text-foreground">{documents.length}</strong></span>
           </div>
@@ -175,7 +175,7 @@ function PublicDocumentsPage() {
           {filteredDocuments.length === 0 ? (
             <div className="rounded-2xl border border-dashed p-12 text-center bg-surface/30">
               <FileText className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-              <h3 className="font-display font-semibold text-lg">Nema pronađenih dokumenata</h3>
+              <h2 className="text-h4">Nema pronađenih dokumenata</h2>
               <p className="text-sm text-muted-foreground mt-1">
                 Pokušajte sa drugačijim kriterijumom pretrage ili izaberite kategoriju „Sve kategorije”.
               </p>
@@ -207,18 +207,18 @@ function PublicDocumentsPage() {
                       <Badge variant="outline" className="text-[11px] font-semibold bg-surface">
                         {doc.category}
                       </Badge>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                         <Calendar className="h-3 w-3 text-accent" />
                         <span>Objavljeno: {formatDate(doc.publication_date)}</span>
                       </div>
                       {doc.file_size && (
-                        <span className="text-[11px] font-mono text-muted-foreground/70 bg-muted px-2 py-0.5 rounded">
+                        <span className="text-[11px] tabular-nums text-muted-foreground/70 bg-muted px-2 py-0.5 rounded">
                           {doc.file_size}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-bold font-display text-foreground group-hover:text-primary transition-colors leading-snug">
+                    <h3 className="text-h4 text-foreground group-hover:text-primary transition-colors">
                       {doc.title}
                     </h3>
 

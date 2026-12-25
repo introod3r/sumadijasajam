@@ -98,7 +98,7 @@ function Page() {
             Centar za izlagače
           </p>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight text-foreground max-w-xl">
+          <h1 className="text-h1 max-w-xl">
             {pageTitle}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed max-w-xl">
@@ -152,7 +152,7 @@ function Page() {
         
         {/* Šta želite da uradite? */}
         <div className="mb-16">
-          <h2 className="text-xl font-extrabold text-foreground mb-6">Šta želite da uradite?</h2>
+          <h2 className="text-h3 text-foreground mb-6">Šta želite da uradite?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {QUICK_ACTIONS.map((action) => {
               const Icon = action.icon;
@@ -175,7 +175,7 @@ function Page() {
 
         {/* Ključne informacije */}
         <div className="mb-16">
-          <h2 className="text-xl font-extrabold text-foreground mb-6 flex items-center gap-2">
+          <h2 className="text-h3 text-foreground mb-6 flex items-center gap-2">
             <span aria-hidden className="inline-block h-4 w-1.5 -skew-x-[30deg] bg-accent shrink-0"></span>
             Ključne informacije za izlagače
           </h2>
@@ -249,7 +249,7 @@ function Page() {
                 <span aria-hidden className="inline-block h-3.5 w-1.5 -skew-x-[30deg] bg-accent shrink-0"></span>
                 Dokumentacija za preuzimanje
               </p>
-              <h2 className="text-2xl font-extrabold text-foreground">
+              <h2 className="text-h2 text-foreground">
                 Zvanični prijavni formulari i pravilnici (PDF)
               </h2>
             </div>
@@ -275,12 +275,12 @@ function Page() {
                         <FileText className="h-5 w-5" />
                       </div>
                       {doc.file_size && (
-                        <span className="text-[11px] font-mono text-muted-foreground bg-background px-2 py-0.5 rounded-md border border-border">
+                        <span className="text-[11px] tabular-nums text-muted-foreground bg-background px-2 py-0.5 rounded-md border border-border">
                           {doc.file_size}
                         </span>
                       )}
                     </div>
-                    <h3 className="font-bold text-sm text-foreground group-hover:text-accent transition-colors line-clamp-2">
+                    <h3 className="text-base font-display font-semibold leading-snug text-foreground group-hover:text-accent transition-colors line-clamp-2">
                       {doc.title}
                     </h3>
                     {doc.description && (
@@ -336,7 +336,7 @@ function Page() {
         <div className="grid lg:grid-cols-5 gap-8 mb-16">
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-extrabold text-foreground flex items-center gap-2">
+              <h2 className="text-h3 text-foreground flex items-center gap-2">
                 <span aria-hidden className="inline-block h-4 w-1.5 -skew-x-[30deg] bg-accent shrink-0"></span>
                 Predstojeći sajmovi
               </h2>
@@ -370,7 +370,7 @@ function Page() {
 
           <div className="lg:col-span-2">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-extrabold text-foreground flex items-center gap-2">
+              <h2 className="text-h3 text-foreground flex items-center gap-2">
                 <span aria-hidden className="inline-block h-4 w-1.5 -skew-x-[30deg] bg-accent shrink-0"></span>
                 Vesti
               </h2>

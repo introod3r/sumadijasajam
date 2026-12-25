@@ -103,7 +103,7 @@ function Page() {
               {ARRIVAL.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="bg-background p-6">
                   <Icon className="h-6 w-6 text-accent" aria-hidden />
-                  <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
+                  <h3 className="mt-4 text-h4">{title}</h3>
                   <p className="mt-3 text-sm text-muted-foreground">{text}</p>
                 </div>
               ))}
@@ -112,7 +112,7 @@ function Page() {
             {/* Public Transport Schedule & Driving Instructions */}
             <div className="mt-12 space-y-6">
               <div className="border-l-2 border-accent pl-4">
-                <h3 className="text-xl font-display font-bold">Gradski autobuski prevoz do Šumadija sajma</h3>
+                <h3 className="text-h3">Gradski autobuski prevoz do Šumadija sajma</h3>
                 <p className="text-sm text-muted-foreground mt-1">
                   Autobusko stajalište nalazi se u neposrednoj blizini sajamskog kompleksa. Do sajma saobraćaju linije 9 i 12.
                 </p>
@@ -127,7 +127,7 @@ function Page() {
                         9
                       </span>
                       <div>
-                        <h4 className="font-bold text-sm">Kozujevo – Cvetojevac</h4>
+                        <h4 className="text-h4">Kozujevo – Cvetojevac</h4>
                         <p className="text-xs text-muted-foreground">Staje direktno kod ulaza sajma</p>
                       </div>
                     </div>
@@ -139,13 +139,13 @@ function Page() {
                   <div className="mt-4 space-y-3 text-xs">
                     <div>
                       <p className="font-semibold text-foreground mb-1">Smer A (Kozujevo ➔ Cvetojevac):</p>
-                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                      <p className="font-sans tabular-nums text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
                         04:20 • 05:00 • 05:50 • 06:45 • 09:15 • 10:55 • 11:40 • 12:30 • 13:20 • 14:15 • 15:10 • 16:15 • 17:45 • 19:15 • 20:45 • 22:20
                       </p>
                     </div>
                     <div>
                       <p className="font-semibold text-foreground mb-1">Smer B (Cvetojevac ➔ Kozujevo):</p>
-                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                      <p className="font-sans tabular-nums text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
                         05:00 • 05:50 • 06:45 • 07:40 • 10:05 • 11:45 • 12:30 • 13:20 • 14:10 • 15:05 • 16:00 • 17:00 • 18:30 • 20:00 • 21:30 • 23:00
                       </p>
                     </div>
@@ -160,7 +160,7 @@ function Page() {
                         12
                       </span>
                       <div>
-                        <h4 className="font-bold text-sm">Metro – Stanovo – Metro</h4>
+                        <h4 className="text-h4">Metro – Stanovo – Metro</h4>
                         <p className="text-xs text-muted-foreground">Kružna linija kroz grad</p>
                       </div>
                     </div>
@@ -172,7 +172,7 @@ function Page() {
                   <div className="mt-4 space-y-3 text-xs">
                     <div>
                       <p className="font-semibold text-foreground mb-1">Satnice polazaka:</p>
-                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                      <p className="font-sans tabular-nums text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
                         05:20 • 05:55 • 06:40 • 07:50 • 08:40 • 09:30 • 10:25 • 12:00 • 13:10 • 14:15 • 15:15 • 16:10 • 17:10 • 18:30 • 19:30 • 20:30 • 22:15
                       </p>
                     </div>

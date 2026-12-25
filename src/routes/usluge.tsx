@@ -102,7 +102,7 @@ function ServicesPage() {
                 <div className="h-14 w-14 rounded-xl bg-accent/10 flex items-center justify-center text-accent mb-6 group-hover:scale-110 transition-transform">
                   <Icon className="h-7 w-7" />
                 </div>
-                <h3 className="text-xl font-display font-bold mb-3">{service.title}</h3>
+                <h2 className="text-h4 mb-3">{service.title}</h2>
                 <p className="text-muted-foreground mb-8 flex-1 leading-relaxed">
                   {service.description}
                 </p>

@@ -96,7 +96,7 @@ function Page() {
               </Link>
               <div className="flex flex-1 flex-col p-6">
                 <p className="label-caps text-accent">{NEWS_CATEGORY_LABELS[article.category]}</p>
-                <h2 className="font-display mt-3 text-lg font-semibold leading-snug">
+                <h2 className="text-h4 mt-3">
                   <Link
                     to="/vesti/$slug"
                     params={{ slug: article.slug }}

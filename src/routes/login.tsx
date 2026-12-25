@@ -67,7 +67,7 @@ function LoginPage() {
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-display font-semibold tracking-tight">Prijava na CMS</h1>
+              <h1 className="text-h2">Prijava na CMS</h1>
               <Shield className="h-6 w-6 text-accent" />
             </div>
             <p className="text-muted-foreground text-sm">

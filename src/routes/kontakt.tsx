@@ -220,7 +220,7 @@ function Page() {
             {/* Legal / Payment Info Card */}
             <div className="bg-surface/60 p-6 border-t border-border">
               <p className="label-caps text-accent font-bold">Podaci za pravna lica i plaćanja</p>
-              <div className="mt-3 space-y-2 text-xs font-mono">
+              <div className="mt-3 space-y-2 text-xs tabular-nums">
                 <div>
                   <span className="text-muted-foreground">Naziv:</span>{" "}
                   <strong className="text-foreground">{site.legalName}</strong>

@@ -93,7 +93,7 @@ function EventDetail() {
               </p>
             ) : null}
 
-            <div className="measure-wide space-y-5">
+            <div className="measure space-y-5">
               {event.description.map((p) => (
                 <p key={p} className="text-body-lg text-muted-foreground">
                   {p}
@@ -192,7 +192,7 @@ function EventNotFound() {
   return (
     <Section>
       <p className="label-caps text-accent">404</p>
-      <h1 className="text-h2 mt-3">Manifestacija nije pronađena</h1>
+      <h1 className="text-h1 mt-3">Manifestacija nije pronađena</h1>
       <p className="text-muted-foreground measure mt-4">
         Tražena manifestacija ne postoji ili je uklonjena iz programa.
       </p>

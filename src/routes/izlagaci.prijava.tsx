@@ -206,7 +206,7 @@ export function Page() {
               <div className="flex items-center gap-3 text-emerald-600 border-b pb-4">
                 <CheckCircle2 className="h-8 w-8 shrink-0" />
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold font-display text-foreground">
+                  <h2 className="text-h3 text-foreground">
                     Prijava je uspešno evidentirana
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -222,7 +222,7 @@ export function Page() {
                 </p>
 
                 <div className="p-4 rounded-xl bg-muted/40 border space-y-3">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-accent">Pregled podnete prijave</h4>
+                  <h3 className="label-caps text-accent">Pregled podnete prijave</h3>
                   <div className="grid sm:grid-cols-2 gap-2 text-xs">
                     <div><span className="text-muted-foreground">Izlagač:</span> <strong>{submittedApp.company_name}</strong></div>
                     <div><span className="text-muted-foreground">PIB:</span> <span className="font-mono">{submittedApp.pib}</span></div>

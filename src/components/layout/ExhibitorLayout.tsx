@@ -98,7 +98,7 @@ export function ExhibitorLayout({
 
           {/* Sidebar Navigation (Desktop) */}
           <aside className="hidden lg:block w-72 shrink-0 space-y-1 sticky top-28">
-            <h3 className="font-display text-lg font-bold mb-4 px-3 uppercase tracking-wide text-muted-foreground">Sadržaj</h3>
+            <h2 className="label-caps mb-4 px-3 text-muted-foreground">Sadržaj</h2>
             <nav className="flex flex-col gap-1">
               {EXHIBITOR_LINKS.map((link) => {
                 const isActive = pathname === link.to || (pathname.startsWith(link.to) && link.to !== "/izlagaci");
@@ -122,7 +122,7 @@ export function ExhibitorLayout({
             </nav>
             
             <div className="mt-8 rounded-xl bg-surface p-5 border border-border">
-              <h4 className="font-bold mb-2">Imate dodatnih pitanja?</h4>
+              <h3 className="text-h4 mb-2">Imate dodatnih pitanja?</h3>
               <p className="text-sm text-muted-foreground mb-4">
                 Naša služba za izlagače vam stoji na raspolaganju.
               </p>

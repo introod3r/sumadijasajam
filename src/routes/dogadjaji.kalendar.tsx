@@ -145,9 +145,9 @@ function Page() {
 
           {/* Right Column (Desktop) / Bottom (Mobile): Sidebar Calendar */}
           <aside className="space-y-6 lg:sticky lg:top-28">
-            <h3 className="font-display text-xl font-semibold px-1 text-center">
+            <h2 className="text-h3 px-1 text-center">
               {selectedDate ? selectedDate.toLocaleString('sr-Latn', { month: 'long', year: 'numeric' }) : "Izaberi datum"}
-            </h3>
+            </h2>
             <div className="flex justify-center">
               <MiniCalendar 
                 events={upcomingEvents} // pass upcoming events so it highlights correctly

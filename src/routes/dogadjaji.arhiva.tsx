@@ -253,7 +253,7 @@ function ArchivePage() {
               <Archive className="h-6 w-6" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-xl font-bold font-display text-foreground">
+              <h2 className="text-h3 text-foreground">
                 Nema manifestacija za izabrane filtere
               </h2>
               <p className="text-muted-foreground text-sm leading-relaxed">

@@ -76,13 +76,13 @@ function NewsDetail() {
       />
 
       <Section>
-        <div className="measure-wide space-y-5">
-          <p className="text-body-lg font-display font-semibold">{article.excerpt}</p>
+        <div className="space-y-6">
+          <p className="measure text-body-lg font-medium text-foreground">{article.excerpt}</p>
           <BlocksRenderer blocks={article.body || []} />
         </div>
 
         {related ? (
-          <div className="measure-wide mt-14 border-t pt-8">
+          <div className="measure mt-14 border-t pt-8">
             <p className="label-caps text-accent">Povezana manifestacija</p>
             <h2 className="text-h3 mt-3">{related.title}</h2>
             <Button asChild className="mt-6">
@@ -107,7 +107,7 @@ function NewsNotFound() {
   return (
     <Section>
       <p className="label-caps text-accent">404</p>
-      <h1 className="text-h2 mt-3">Vest nije pronađena</h1>
+      <h1 className="text-h1 mt-3">Vest nije pronađena</h1>
       <Button asChild className="mt-8">
         <Link to="/vesti">Sve vesti</Link>
       </Button>

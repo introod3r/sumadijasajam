@@ -160,7 +160,7 @@ function FeaturedCard({ event, className }: { event: FairEvent; className?: stri
           <span className="h-px w-10 bg-gold" aria-hidden />
           <span className="label-caps text-muted-foreground">Izdvojena manifestacija</span>
         </div>
-        <h3 className="text-h1 mt-5">{event.title}</h3>
+        <h3 className="text-h2 mt-5">{event.title}</h3>
         <p className="measure mt-4 text-body-lg text-muted-foreground">{event.excerpt}</p>
 
         <dl className="mt-8 grid grid-cols-2 gap-px border bg-border sm:grid-cols-3">

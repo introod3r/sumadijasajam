@@ -121,7 +121,7 @@ export function Hero({ campaign }: { campaign: HeroCampaign }) {
                 )}
               </div>
 
-              <h1 className="mt-5 font-display text-[clamp(2rem,1.25rem+3vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-balance text-white">
+              <h1 className="mt-5 font-display text-[clamp(2.125rem,1.3rem+3vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.025em] text-balance text-white">
                 {campaign.title}
               </h1>
 
