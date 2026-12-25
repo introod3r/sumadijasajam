@@ -38,7 +38,13 @@ export const venueSpaces: VenueSpace[] = [
     capacity: null,
     summary:
       "Sala za konferencije, stručne skupove i prezentacije, sa tehničkom podrškom i mogućnošću različitih rasporeda sedenja.",
-    equipment: ["Projekcija", "Ozvučenje", "Bežični mikrofoni", "Internet", "Prostor za registraciju"],
+    equipment: [
+      "Projekcija",
+      "Ozvučenje",
+      "Bežični mikrofoni",
+      "Internet",
+      "Prostor za registraciju",
+    ],
     image: conferenceHall,
   },
   {

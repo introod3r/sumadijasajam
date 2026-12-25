@@ -6,7 +6,7 @@ import { venueSpaces } from "@/data/venue";
 
 export function VenuePreview() {
   return (
-    <Section tone="surface">
+    <Section tone="surface" className="content-visibility-auto">
       <SectionHeader
         label="Prostor"
         title="Sajamski i kongresni kapaciteti"
@@ -22,21 +22,23 @@ export function VenuePreview() {
       />
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <figure className="relative min-h-[320px] overflow-hidden bg-surface-2">
+        <figure className="relative min-h-[320px] overflow-hidden bg-surface-2 aspect-[16/10]">
           <img
             src={hallImage}
             alt="Unutrašnjost izlagačke hale tokom manifestacije"
             loading="lazy"
+            decoding="async"
             width={1600}
             height={1008}
             className="h-full w-full object-cover"
           />
         </figure>
-        <figure className="relative min-h-[320px] overflow-hidden bg-surface-2">
+        <figure className="relative min-h-[320px] overflow-hidden bg-surface-2 aspect-[16/10]">
           <img
             src={conferenceImage}
             alt="Kongresna sala pripremljena za stručni skup"
             loading="lazy"
+            decoding="async"
             width={1600}
             height={1008}
             className="h-full w-full object-cover"

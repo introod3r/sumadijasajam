@@ -10,27 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as GalerijaRouteImport } from './routes/galerija'
+import { Route as JavnaDokumentacijaRouteImport } from './routes/javna-dokumentacija'
 import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ONamaRouteImport } from './routes/o-nama'
+import { Route as PartneriRouteImport } from './routes/partneri'
 import { Route as PretragaRouteImport } from './routes/pretraga'
+import { Route as SetupAdminRouteImport } from './routes/setup-admin'
+import { Route as TestBuilderRouteImport } from './routes/test-builder'
+import { Route as UslugeRouteImport } from './routes/usluge'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAccreditationsRouteImport } from './routes/admin.accreditations'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin.audit-logs'
+import { Route as AdminDocumentsRouteImport } from './routes/admin.documents'
+import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
+import { Route as AdminMediaRouteImport } from './routes/admin.media'
+import { Route as AdminPromoMaterialsRouteImport } from './routes/admin.promo-materials'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminThemeRouteImport } from './routes/admin.theme'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as DogadjajiIndexRouteImport } from './routes/dogadjaji.index'
 import { Route as DogadjajiSlugRouteImport } from './routes/dogadjaji.$slug'
 import { Route as DogadjajiArhivaRouteImport } from './routes/dogadjaji.arhiva'
 import { Route as DogadjajiKalendarRouteImport } from './routes/dogadjaji.kalendar'
 import { Route as IzlagaciIndexRouteImport } from './routes/izlagaci.index'
+import { Route as IzlagaciSlugRouteImport } from './routes/izlagaci.$slug'
 import { Route as IzlagaciPrijavaRouteImport } from './routes/izlagaci.prijava'
-import { Route as IzlagaciTehnickiUsloviRouteImport } from './routes/izlagaci.tehnicki-uslovi'
 import { Route as PosetiociIndexRouteImport } from './routes/posetioci.index'
+import { Route as PosetiociAkreditacijaRouteImport } from './routes/posetioci.akreditacija'
 import { Route as PosetiociFaqRouteImport } from './routes/posetioci.faq'
 import { Route as PosetiociLokacijaRouteImport } from './routes/posetioci.lokacija'
 import { Route as ProstorIndexRouteImport } from './routes/prostor.index'
 import { Route as ProstorZakupRouteImport } from './routes/prostor.zakup'
 import { Route as VestiIndexRouteImport } from './routes/vesti.index'
 import { Route as VestiSlugRouteImport } from './routes/vesti.$slug'
+import { Route as AdminEventsIndexRouteImport } from './routes/admin.events.index'
+import { Route as AdminEventsIdRouteImport } from './routes/admin.events.$id'
+import { Route as AdminExhibitorsIndexRouteImport } from './routes/admin.exhibitors.index'
+import { Route as AdminExhibitorsIdRouteImport } from './routes/admin.exhibitors.$id'
+import { Route as AdminExhibitorsSettingsRouteImport } from './routes/admin.exhibitors.settings'
+import { Route as AdminGalleryIndexRouteImport } from './routes/admin.gallery.index'
+import { Route as AdminGalleryIdRouteImport } from './routes/admin.gallery.$id'
+import { Route as AdminHeroIndexRouteImport } from './routes/admin.hero.index'
+import { Route as AdminHeroIdRouteImport } from './routes/admin.hero.$id'
+import { Route as AdminNewsIndexRouteImport } from './routes/admin.news.index'
+import { Route as AdminNewsIdRouteImport } from './routes/admin.news.$id'
+import { Route as AdminPagesIndexRouteImport } from './routes/admin.pages.index'
+import { Route as AdminPagesIdRouteImport } from './routes/admin.pages.$id'
+import { Route as AdminPagesBuilderDemoRouteImport } from './routes/admin.pages.builder-demo'
+import { Route as AdminPartnersIndexRouteImport } from './routes/admin.partners.index'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
+import { Route as AdminUsersRolesRouteImport } from './routes/admin.users.roles'
+import { Route as IzlagaciDashboardIndexRouteImport } from './routes/izlagaci.dashboard.index'
+import { Route as IzlagaciDashboardIdRouteImport } from './routes/izlagaci.dashboard.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalerijaRoute = GalerijaRouteImport.update({
+  id: '/galerija',
+  path: '/galerija',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JavnaDokumentacijaRoute = JavnaDokumentacijaRouteImport.update({
+  id: '/javna-dokumentacija',
+  path: '/javna-dokumentacija',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -38,15 +91,90 @@ const KontaktRoute = KontaktRouteImport.update({
   path: '/kontakt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ONamaRoute = ONamaRouteImport.update({
   id: '/o-nama',
   path: '/o-nama',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartneriRoute = PartneriRouteImport.update({
+  id: '/partneri',
+  path: '/partneri',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PretragaRoute = PretragaRouteImport.update({
   id: '/pretraga',
   path: '/pretraga',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SetupAdminRoute = SetupAdminRouteImport.update({
+  id: '/setup-admin',
+  path: '/setup-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestBuilderRoute = TestBuilderRouteImport.update({
+  id: '/test-builder',
+  path: '/test-builder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UslugeRoute = UslugeRouteImport.update({
+  id: '/usluge',
+  path: '/usluge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAccreditationsRoute = AdminAccreditationsRouteImport.update({
+  id: '/accreditations',
+  path: '/accreditations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDocumentsRoute = AdminDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
+  id: '/inquiries',
+  path: '/inquiries',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMediaRoute = AdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPromoMaterialsRoute = AdminPromoMaterialsRouteImport.update({
+  id: '/promo-materials',
+  path: '/promo-materials',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminThemeRoute = AdminThemeRouteImport.update({
+  id: '/theme',
+  path: '/theme',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DogadjajiIndexRoute = DogadjajiIndexRouteImport.update({
   id: '/dogadjaji/',
@@ -73,19 +201,24 @@ const IzlagaciIndexRoute = IzlagaciIndexRouteImport.update({
   path: '/izlagaci/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IzlagaciSlugRoute = IzlagaciSlugRouteImport.update({
+  id: '/izlagaci/$slug',
+  path: '/izlagaci/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IzlagaciPrijavaRoute = IzlagaciPrijavaRouteImport.update({
   id: '/izlagaci/prijava',
   path: '/izlagaci/prijava',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IzlagaciTehnickiUsloviRoute = IzlagaciTehnickiUsloviRouteImport.update({
-  id: '/izlagaci/tehnicki-uslovi',
-  path: '/izlagaci/tehnicki-uslovi',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PosetiociIndexRoute = PosetiociIndexRouteImport.update({
   id: '/posetioci/',
   path: '/posetioci/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PosetiociAkreditacijaRoute = PosetiociAkreditacijaRouteImport.update({
+  id: '/posetioci/akreditacija',
+  path: '/posetioci/akreditacija',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PosetiociFaqRoute = PosetiociFaqRouteImport.update({
@@ -118,141 +251,469 @@ const VestiSlugRoute = VestiSlugRouteImport.update({
   path: '/vesti/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminEventsIndexRoute = AdminEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsIdRoute = AdminEventsIdRouteImport.update({
+  id: '/events/$id',
+  path: '/events/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminExhibitorsIndexRoute = AdminExhibitorsIndexRouteImport.update({
+  id: '/exhibitors/',
+  path: '/exhibitors/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminExhibitorsIdRoute = AdminExhibitorsIdRouteImport.update({
+  id: '/exhibitors/$id',
+  path: '/exhibitors/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminExhibitorsSettingsRoute = AdminExhibitorsSettingsRouteImport.update({
+  id: '/exhibitors/settings',
+  path: '/exhibitors/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleryIndexRoute = AdminGalleryIndexRouteImport.update({
+  id: '/gallery/',
+  path: '/gallery/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleryIdRoute = AdminGalleryIdRouteImport.update({
+  id: '/gallery/$id',
+  path: '/gallery/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHeroIndexRoute = AdminHeroIndexRouteImport.update({
+  id: '/hero/',
+  path: '/hero/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHeroIdRoute = AdminHeroIdRouteImport.update({
+  id: '/hero/$id',
+  path: '/hero/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNewsIndexRoute = AdminNewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNewsIdRoute = AdminNewsIdRouteImport.update({
+  id: '/news/$id',
+  path: '/news/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagesIndexRoute = AdminPagesIndexRouteImport.update({
+  id: '/pages/',
+  path: '/pages/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagesIdRoute = AdminPagesIdRouteImport.update({
+  id: '/pages/$id',
+  path: '/pages/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagesBuilderDemoRoute = AdminPagesBuilderDemoRouteImport.update({
+  id: '/pages/builder-demo',
+  path: '/pages/builder-demo',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartnersIndexRoute = AdminPartnersIndexRouteImport.update({
+  id: '/partners/',
+  path: '/partners/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminUsersRoute,
+} as any)
+const AdminUsersRolesRoute = AdminUsersRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AdminUsersRoute,
+} as any)
+const IzlagaciDashboardIndexRoute = IzlagaciDashboardIndexRouteImport.update({
+  id: '/izlagaci/dashboard/',
+  path: '/izlagaci/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IzlagaciDashboardIdRoute = IzlagaciDashboardIdRouteImport.update({
+  id: '/izlagaci/dashboard/$id',
+  path: '/izlagaci/dashboard/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/galerija': typeof GalerijaRoute
+  '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
   '/kontakt': typeof KontaktRoute
+  '/login': typeof LoginRoute
   '/o-nama': typeof ONamaRoute
+  '/partneri': typeof PartneriRoute
   '/pretraga': typeof PretragaRoute
+  '/setup-admin': typeof SetupAdminRoute
+  '/test-builder': typeof TestBuilderRoute
+  '/usluge': typeof UslugeRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/promo-materials': typeof AdminPromoMaterialsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/theme': typeof AdminThemeRoute
+  '/admin/users': typeof AdminUsersRouteWithChildren
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/$slug': typeof IzlagaciSlugRoute
   '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
-  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/akreditacija': typeof PosetiociAkreditacijaRoute
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
   '/vesti/$slug': typeof VestiSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/dogadjaji/': typeof DogadjajiIndexRoute
   '/izlagaci/': typeof IzlagaciIndexRoute
   '/posetioci/': typeof PosetiociIndexRoute
   '/prostor/': typeof ProstorIndexRoute
   '/vesti/': typeof VestiIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/exhibitors/$id': typeof AdminExhibitorsIdRoute
+  '/admin/exhibitors/settings': typeof AdminExhibitorsSettingsRoute
+  '/admin/gallery/$id': typeof AdminGalleryIdRoute
+  '/admin/hero/$id': typeof AdminHeroIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$id': typeof AdminPagesIdRoute
+  '/admin/pages/builder-demo': typeof AdminPagesBuilderDemoRoute
+  '/admin/users/roles': typeof AdminUsersRolesRoute
+  '/izlagaci/dashboard/$id': typeof IzlagaciDashboardIdRoute
+  '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/exhibitors/': typeof AdminExhibitorsIndexRoute
+  '/admin/gallery/': typeof AdminGalleryIndexRoute
+  '/admin/hero/': typeof AdminHeroIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/pages/': typeof AdminPagesIndexRoute
+  '/admin/partners/': typeof AdminPartnersIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/izlagaci/dashboard/': typeof IzlagaciDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/galerija': typeof GalerijaRoute
+  '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
   '/kontakt': typeof KontaktRoute
+  '/login': typeof LoginRoute
   '/o-nama': typeof ONamaRoute
+  '/partneri': typeof PartneriRoute
   '/pretraga': typeof PretragaRoute
+  '/setup-admin': typeof SetupAdminRoute
+  '/test-builder': typeof TestBuilderRoute
+  '/usluge': typeof UslugeRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/promo-materials': typeof AdminPromoMaterialsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/theme': typeof AdminThemeRoute
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/$slug': typeof IzlagaciSlugRoute
   '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
-  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/akreditacija': typeof PosetiociAkreditacijaRoute
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
   '/vesti/$slug': typeof VestiSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/dogadjaji': typeof DogadjajiIndexRoute
   '/izlagaci': typeof IzlagaciIndexRoute
   '/posetioci': typeof PosetiociIndexRoute
   '/prostor': typeof ProstorIndexRoute
   '/vesti': typeof VestiIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/exhibitors/$id': typeof AdminExhibitorsIdRoute
+  '/admin/exhibitors/settings': typeof AdminExhibitorsSettingsRoute
+  '/admin/gallery/$id': typeof AdminGalleryIdRoute
+  '/admin/hero/$id': typeof AdminHeroIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$id': typeof AdminPagesIdRoute
+  '/admin/pages/builder-demo': typeof AdminPagesBuilderDemoRoute
+  '/admin/users/roles': typeof AdminUsersRolesRoute
+  '/izlagaci/dashboard/$id': typeof IzlagaciDashboardIdRoute
+  '/admin/events': typeof AdminEventsIndexRoute
+  '/admin/exhibitors': typeof AdminExhibitorsIndexRoute
+  '/admin/gallery': typeof AdminGalleryIndexRoute
+  '/admin/hero': typeof AdminHeroIndexRoute
+  '/admin/news': typeof AdminNewsIndexRoute
+  '/admin/pages': typeof AdminPagesIndexRoute
+  '/admin/partners': typeof AdminPartnersIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
+  '/izlagaci/dashboard': typeof IzlagaciDashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/galerija': typeof GalerijaRoute
+  '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
   '/kontakt': typeof KontaktRoute
+  '/login': typeof LoginRoute
   '/o-nama': typeof ONamaRoute
+  '/partneri': typeof PartneriRoute
   '/pretraga': typeof PretragaRoute
+  '/setup-admin': typeof SetupAdminRoute
+  '/test-builder': typeof TestBuilderRoute
+  '/usluge': typeof UslugeRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/promo-materials': typeof AdminPromoMaterialsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/theme': typeof AdminThemeRoute
+  '/admin/users': typeof AdminUsersRouteWithChildren
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
+  '/izlagaci/$slug': typeof IzlagaciSlugRoute
   '/izlagaci/prijava': typeof IzlagaciPrijavaRoute
-  '/izlagaci/tehnicki-uslovi': typeof IzlagaciTehnickiUsloviRoute
+  '/posetioci/akreditacija': typeof PosetiociAkreditacijaRoute
   '/posetioci/faq': typeof PosetiociFaqRoute
   '/posetioci/lokacija': typeof PosetiociLokacijaRoute
   '/prostor/zakup': typeof ProstorZakupRoute
   '/vesti/$slug': typeof VestiSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/dogadjaji/': typeof DogadjajiIndexRoute
   '/izlagaci/': typeof IzlagaciIndexRoute
   '/posetioci/': typeof PosetiociIndexRoute
   '/prostor/': typeof ProstorIndexRoute
   '/vesti/': typeof VestiIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/exhibitors/$id': typeof AdminExhibitorsIdRoute
+  '/admin/exhibitors/settings': typeof AdminExhibitorsSettingsRoute
+  '/admin/gallery/$id': typeof AdminGalleryIdRoute
+  '/admin/hero/$id': typeof AdminHeroIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$id': typeof AdminPagesIdRoute
+  '/admin/pages/builder-demo': typeof AdminPagesBuilderDemoRoute
+  '/admin/users/roles': typeof AdminUsersRolesRoute
+  '/izlagaci/dashboard/$id': typeof IzlagaciDashboardIdRoute
+  '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/exhibitors/': typeof AdminExhibitorsIndexRoute
+  '/admin/gallery/': typeof AdminGalleryIndexRoute
+  '/admin/hero/': typeof AdminHeroIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/pages/': typeof AdminPagesIndexRoute
+  '/admin/partners/': typeof AdminPartnersIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/izlagaci/dashboard/': typeof IzlagaciDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
+    | '/galerija'
+    | '/javna-dokumentacija'
     | '/kontakt'
+    | '/login'
     | '/o-nama'
+    | '/partneri'
     | '/pretraga'
+    | '/setup-admin'
+    | '/test-builder'
+    | '/usluge'
+    | '/admin/accreditations'
+    | '/admin/audit-logs'
+    | '/admin/documents'
+    | '/admin/inquiries'
+    | '/admin/media'
+    | '/admin/promo-materials'
+    | '/admin/settings'
+    | '/admin/theme'
+    | '/admin/users'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
+    | '/izlagaci/$slug'
     | '/izlagaci/prijava'
-    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/akreditacija'
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
     | '/vesti/$slug'
+    | '/admin/'
     | '/dogadjaji/'
     | '/izlagaci/'
     | '/posetioci/'
     | '/prostor/'
     | '/vesti/'
+    | '/admin/events/$id'
+    | '/admin/exhibitors/$id'
+    | '/admin/exhibitors/settings'
+    | '/admin/gallery/$id'
+    | '/admin/hero/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$id'
+    | '/admin/pages/builder-demo'
+    | '/admin/users/roles'
+    | '/izlagaci/dashboard/$id'
+    | '/admin/events/'
+    | '/admin/exhibitors/'
+    | '/admin/gallery/'
+    | '/admin/hero/'
+    | '/admin/news/'
+    | '/admin/pages/'
+    | '/admin/partners/'
+    | '/admin/users/'
+    | '/izlagaci/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/galerija'
+    | '/javna-dokumentacija'
     | '/kontakt'
+    | '/login'
     | '/o-nama'
+    | '/partneri'
     | '/pretraga'
+    | '/setup-admin'
+    | '/test-builder'
+    | '/usluge'
+    | '/admin/accreditations'
+    | '/admin/audit-logs'
+    | '/admin/documents'
+    | '/admin/inquiries'
+    | '/admin/media'
+    | '/admin/promo-materials'
+    | '/admin/settings'
+    | '/admin/theme'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
+    | '/izlagaci/$slug'
     | '/izlagaci/prijava'
-    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/akreditacija'
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
     | '/vesti/$slug'
+    | '/admin'
     | '/dogadjaji'
     | '/izlagaci'
     | '/posetioci'
     | '/prostor'
     | '/vesti'
+    | '/admin/events/$id'
+    | '/admin/exhibitors/$id'
+    | '/admin/exhibitors/settings'
+    | '/admin/gallery/$id'
+    | '/admin/hero/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$id'
+    | '/admin/pages/builder-demo'
+    | '/admin/users/roles'
+    | '/izlagaci/dashboard/$id'
+    | '/admin/events'
+    | '/admin/exhibitors'
+    | '/admin/gallery'
+    | '/admin/hero'
+    | '/admin/news'
+    | '/admin/pages'
+    | '/admin/partners'
+    | '/admin/users'
+    | '/izlagaci/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/admin'
+    | '/galerija'
+    | '/javna-dokumentacija'
     | '/kontakt'
+    | '/login'
     | '/o-nama'
+    | '/partneri'
     | '/pretraga'
+    | '/setup-admin'
+    | '/test-builder'
+    | '/usluge'
+    | '/admin/accreditations'
+    | '/admin/audit-logs'
+    | '/admin/documents'
+    | '/admin/inquiries'
+    | '/admin/media'
+    | '/admin/promo-materials'
+    | '/admin/settings'
+    | '/admin/theme'
+    | '/admin/users'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
+    | '/izlagaci/$slug'
     | '/izlagaci/prijava'
-    | '/izlagaci/tehnicki-uslovi'
+    | '/posetioci/akreditacija'
     | '/posetioci/faq'
     | '/posetioci/lokacija'
     | '/prostor/zakup'
     | '/vesti/$slug'
+    | '/admin/'
     | '/dogadjaji/'
     | '/izlagaci/'
     | '/posetioci/'
     | '/prostor/'
     | '/vesti/'
+    | '/admin/events/$id'
+    | '/admin/exhibitors/$id'
+    | '/admin/exhibitors/settings'
+    | '/admin/gallery/$id'
+    | '/admin/hero/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$id'
+    | '/admin/pages/builder-demo'
+    | '/admin/users/roles'
+    | '/izlagaci/dashboard/$id'
+    | '/admin/events/'
+    | '/admin/exhibitors/'
+    | '/admin/gallery/'
+    | '/admin/hero/'
+    | '/admin/news/'
+    | '/admin/pages/'
+    | '/admin/partners/'
+    | '/admin/users/'
+    | '/izlagaci/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  GalerijaRoute: typeof GalerijaRoute
+  JavnaDokumentacijaRoute: typeof JavnaDokumentacijaRoute
   KontaktRoute: typeof KontaktRoute
+  LoginRoute: typeof LoginRoute
   ONamaRoute: typeof ONamaRoute
+  PartneriRoute: typeof PartneriRoute
   PretragaRoute: typeof PretragaRoute
+  SetupAdminRoute: typeof SetupAdminRoute
+  TestBuilderRoute: typeof TestBuilderRoute
+  UslugeRoute: typeof UslugeRoute
   DogadjajiSlugRoute: typeof DogadjajiSlugRoute
   DogadjajiArhivaRoute: typeof DogadjajiArhivaRoute
   DogadjajiKalendarRoute: typeof DogadjajiKalendarRoute
+  IzlagaciSlugRoute: typeof IzlagaciSlugRoute
   IzlagaciPrijavaRoute: typeof IzlagaciPrijavaRoute
-  IzlagaciTehnickiUsloviRoute: typeof IzlagaciTehnickiUsloviRoute
+  PosetiociAkreditacijaRoute: typeof PosetiociAkreditacijaRoute
   PosetiociFaqRoute: typeof PosetiociFaqRoute
   PosetiociLokacijaRoute: typeof PosetiociLokacijaRoute
   ProstorZakupRoute: typeof ProstorZakupRoute
@@ -262,6 +723,8 @@ export interface RootRouteChildren {
   PosetiociIndexRoute: typeof PosetiociIndexRoute
   ProstorIndexRoute: typeof ProstorIndexRoute
   VestiIndexRoute: typeof VestiIndexRoute
+  IzlagaciDashboardIdRoute: typeof IzlagaciDashboardIdRoute
+  IzlagaciDashboardIndexRoute: typeof IzlagaciDashboardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -273,11 +736,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/galerija': {
+      id: '/galerija'
+      path: '/galerija'
+      fullPath: '/galerija'
+      preLoaderRoute: typeof GalerijaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/javna-dokumentacija': {
+      id: '/javna-dokumentacija'
+      path: '/javna-dokumentacija'
+      fullPath: '/javna-dokumentacija'
+      preLoaderRoute: typeof JavnaDokumentacijaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kontakt': {
       id: '/kontakt'
       path: '/kontakt'
       fullPath: '/kontakt'
       preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/o-nama': {
@@ -287,12 +778,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ONamaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/partneri': {
+      id: '/partneri'
+      path: '/partneri'
+      fullPath: '/partneri'
+      preLoaderRoute: typeof PartneriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pretraga': {
       id: '/pretraga'
       path: '/pretraga'
       fullPath: '/pretraga'
       preLoaderRoute: typeof PretragaRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/setup-admin': {
+      id: '/setup-admin'
+      path: '/setup-admin'
+      fullPath: '/setup-admin'
+      preLoaderRoute: typeof SetupAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/test-builder': {
+      id: '/test-builder'
+      path: '/test-builder'
+      fullPath: '/test-builder'
+      preLoaderRoute: typeof TestBuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/usluge': {
+      id: '/usluge'
+      path: '/usluge'
+      fullPath: '/usluge'
+      preLoaderRoute: typeof UslugeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/accreditations': {
+      id: '/admin/accreditations'
+      path: '/accreditations'
+      fullPath: '/admin/accreditations'
+      preLoaderRoute: typeof AdminAccreditationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/documents': {
+      id: '/admin/documents'
+      path: '/documents'
+      fullPath: '/admin/documents'
+      preLoaderRoute: typeof AdminDocumentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inquiries': {
+      id: '/admin/inquiries'
+      path: '/inquiries'
+      fullPath: '/admin/inquiries'
+      preLoaderRoute: typeof AdminInquiriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/media': {
+      id: '/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/promo-materials': {
+      id: '/admin/promo-materials'
+      path: '/promo-materials'
+      fullPath: '/admin/promo-materials'
+      preLoaderRoute: typeof AdminPromoMaterialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/theme': {
+      id: '/admin/theme'
+      path: '/theme'
+      fullPath: '/admin/theme'
+      preLoaderRoute: typeof AdminThemeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/dogadjaji/': {
       id: '/dogadjaji/'
@@ -329,6 +918,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IzlagaciIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/izlagaci/$slug': {
+      id: '/izlagaci/$slug'
+      path: '/izlagaci/$slug'
+      fullPath: '/izlagaci/$slug'
+      preLoaderRoute: typeof IzlagaciSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/izlagaci/prijava': {
       id: '/izlagaci/prijava'
       path: '/izlagaci/prijava'
@@ -336,18 +932,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IzlagaciPrijavaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/izlagaci/tehnicki-uslovi': {
-      id: '/izlagaci/tehnicki-uslovi'
-      path: '/izlagaci/tehnicki-uslovi'
-      fullPath: '/izlagaci/tehnicki-uslovi'
-      preLoaderRoute: typeof IzlagaciTehnickiUsloviRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/posetioci/': {
       id: '/posetioci/'
       path: '/posetioci'
       fullPath: '/posetioci/'
       preLoaderRoute: typeof PosetiociIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/posetioci/akreditacija': {
+      id: '/posetioci/akreditacija'
+      path: '/posetioci/akreditacija'
+      fullPath: '/posetioci/akreditacija'
+      preLoaderRoute: typeof PosetiociAkreditacijaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/posetioci/faq': {
@@ -392,19 +988,233 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VestiSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/events/': {
+      id: '/admin/events/'
+      path: '/events'
+      fullPath: '/admin/events/'
+      preLoaderRoute: typeof AdminEventsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/events/$id': {
+      id: '/admin/events/$id'
+      path: '/events/$id'
+      fullPath: '/admin/events/$id'
+      preLoaderRoute: typeof AdminEventsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/exhibitors/': {
+      id: '/admin/exhibitors/'
+      path: '/exhibitors'
+      fullPath: '/admin/exhibitors/'
+      preLoaderRoute: typeof AdminExhibitorsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/exhibitors/$id': {
+      id: '/admin/exhibitors/$id'
+      path: '/exhibitors/$id'
+      fullPath: '/admin/exhibitors/$id'
+      preLoaderRoute: typeof AdminExhibitorsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/exhibitors/settings': {
+      id: '/admin/exhibitors/settings'
+      path: '/exhibitors/settings'
+      fullPath: '/admin/exhibitors/settings'
+      preLoaderRoute: typeof AdminExhibitorsSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gallery/': {
+      id: '/admin/gallery/'
+      path: '/gallery'
+      fullPath: '/admin/gallery/'
+      preLoaderRoute: typeof AdminGalleryIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gallery/$id': {
+      id: '/admin/gallery/$id'
+      path: '/gallery/$id'
+      fullPath: '/admin/gallery/$id'
+      preLoaderRoute: typeof AdminGalleryIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/hero/': {
+      id: '/admin/hero/'
+      path: '/hero'
+      fullPath: '/admin/hero/'
+      preLoaderRoute: typeof AdminHeroIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/hero/$id': {
+      id: '/admin/hero/$id'
+      path: '/hero/$id'
+      fullPath: '/admin/hero/$id'
+      preLoaderRoute: typeof AdminHeroIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/news/': {
+      id: '/admin/news/'
+      path: '/news'
+      fullPath: '/admin/news/'
+      preLoaderRoute: typeof AdminNewsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/news/$id': {
+      id: '/admin/news/$id'
+      path: '/news/$id'
+      fullPath: '/admin/news/$id'
+      preLoaderRoute: typeof AdminNewsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pages/': {
+      id: '/admin/pages/'
+      path: '/pages'
+      fullPath: '/admin/pages/'
+      preLoaderRoute: typeof AdminPagesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pages/$id': {
+      id: '/admin/pages/$id'
+      path: '/pages/$id'
+      fullPath: '/admin/pages/$id'
+      preLoaderRoute: typeof AdminPagesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pages/builder-demo': {
+      id: '/admin/pages/builder-demo'
+      path: '/pages/builder-demo'
+      fullPath: '/admin/pages/builder-demo'
+      preLoaderRoute: typeof AdminPagesBuilderDemoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/partners/': {
+      id: '/admin/partners/'
+      path: '/partners'
+      fullPath: '/admin/partners/'
+      preLoaderRoute: typeof AdminPartnersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminUsersRoute
+    }
+    '/admin/users/roles': {
+      id: '/admin/users/roles'
+      path: '/roles'
+      fullPath: '/admin/users/roles'
+      preLoaderRoute: typeof AdminUsersRolesRouteImport
+      parentRoute: typeof AdminUsersRoute
+    }
+    '/izlagaci/dashboard/': {
+      id: '/izlagaci/dashboard/'
+      path: '/izlagaci/dashboard'
+      fullPath: '/izlagaci/dashboard/'
+      preLoaderRoute: typeof IzlagaciDashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izlagaci/dashboard/$id': {
+      id: '/izlagaci/dashboard/$id'
+      path: '/izlagaci/dashboard/$id'
+      fullPath: '/izlagaci/dashboard/$id'
+      preLoaderRoute: typeof IzlagaciDashboardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminUsersRouteChildren {
+  AdminUsersRolesRoute: typeof AdminUsersRolesRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+}
+
+const AdminUsersRouteChildren: AdminUsersRouteChildren = {
+  AdminUsersRolesRoute: AdminUsersRolesRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
+}
+
+const AdminUsersRouteWithChildren = AdminUsersRoute._addFileChildren(
+  AdminUsersRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAccreditationsRoute: typeof AdminAccreditationsRoute
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminDocumentsRoute: typeof AdminDocumentsRoute
+  AdminInquiriesRoute: typeof AdminInquiriesRoute
+  AdminMediaRoute: typeof AdminMediaRoute
+  AdminPromoMaterialsRoute: typeof AdminPromoMaterialsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminThemeRoute: typeof AdminThemeRoute
+  AdminUsersRoute: typeof AdminUsersRouteWithChildren
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminEventsIdRoute: typeof AdminEventsIdRoute
+  AdminExhibitorsIdRoute: typeof AdminExhibitorsIdRoute
+  AdminExhibitorsSettingsRoute: typeof AdminExhibitorsSettingsRoute
+  AdminGalleryIdRoute: typeof AdminGalleryIdRoute
+  AdminHeroIdRoute: typeof AdminHeroIdRoute
+  AdminNewsIdRoute: typeof AdminNewsIdRoute
+  AdminPagesIdRoute: typeof AdminPagesIdRoute
+  AdminPagesBuilderDemoRoute: typeof AdminPagesBuilderDemoRoute
+  AdminEventsIndexRoute: typeof AdminEventsIndexRoute
+  AdminExhibitorsIndexRoute: typeof AdminExhibitorsIndexRoute
+  AdminGalleryIndexRoute: typeof AdminGalleryIndexRoute
+  AdminHeroIndexRoute: typeof AdminHeroIndexRoute
+  AdminNewsIndexRoute: typeof AdminNewsIndexRoute
+  AdminPagesIndexRoute: typeof AdminPagesIndexRoute
+  AdminPartnersIndexRoute: typeof AdminPartnersIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAccreditationsRoute: AdminAccreditationsRoute,
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminDocumentsRoute: AdminDocumentsRoute,
+  AdminInquiriesRoute: AdminInquiriesRoute,
+  AdminMediaRoute: AdminMediaRoute,
+  AdminPromoMaterialsRoute: AdminPromoMaterialsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminThemeRoute: AdminThemeRoute,
+  AdminUsersRoute: AdminUsersRouteWithChildren,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminEventsIdRoute: AdminEventsIdRoute,
+  AdminExhibitorsIdRoute: AdminExhibitorsIdRoute,
+  AdminExhibitorsSettingsRoute: AdminExhibitorsSettingsRoute,
+  AdminGalleryIdRoute: AdminGalleryIdRoute,
+  AdminHeroIdRoute: AdminHeroIdRoute,
+  AdminNewsIdRoute: AdminNewsIdRoute,
+  AdminPagesIdRoute: AdminPagesIdRoute,
+  AdminPagesBuilderDemoRoute: AdminPagesBuilderDemoRoute,
+  AdminEventsIndexRoute: AdminEventsIndexRoute,
+  AdminExhibitorsIndexRoute: AdminExhibitorsIndexRoute,
+  AdminGalleryIndexRoute: AdminGalleryIndexRoute,
+  AdminHeroIndexRoute: AdminHeroIndexRoute,
+  AdminNewsIndexRoute: AdminNewsIndexRoute,
+  AdminPagesIndexRoute: AdminPagesIndexRoute,
+  AdminPartnersIndexRoute: AdminPartnersIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  GalerijaRoute: GalerijaRoute,
+  JavnaDokumentacijaRoute: JavnaDokumentacijaRoute,
   KontaktRoute: KontaktRoute,
+  LoginRoute: LoginRoute,
   ONamaRoute: ONamaRoute,
+  PartneriRoute: PartneriRoute,
   PretragaRoute: PretragaRoute,
+  SetupAdminRoute: SetupAdminRoute,
+  TestBuilderRoute: TestBuilderRoute,
+  UslugeRoute: UslugeRoute,
   DogadjajiSlugRoute: DogadjajiSlugRoute,
   DogadjajiArhivaRoute: DogadjajiArhivaRoute,
   DogadjajiKalendarRoute: DogadjajiKalendarRoute,
+  IzlagaciSlugRoute: IzlagaciSlugRoute,
   IzlagaciPrijavaRoute: IzlagaciPrijavaRoute,
-  IzlagaciTehnickiUsloviRoute: IzlagaciTehnickiUsloviRoute,
+  PosetiociAkreditacijaRoute: PosetiociAkreditacijaRoute,
   PosetiociFaqRoute: PosetiociFaqRoute,
   PosetiociLokacijaRoute: PosetiociLokacijaRoute,
   ProstorZakupRoute: ProstorZakupRoute,
@@ -414,6 +1224,8 @@ const rootRouteChildren: RootRouteChildren = {
   PosetiociIndexRoute: PosetiociIndexRoute,
   ProstorIndexRoute: ProstorIndexRoute,
   VestiIndexRoute: VestiIndexRoute,
+  IzlagaciDashboardIdRoute: IzlagaciDashboardIdRoute,
+  IzlagaciDashboardIndexRoute: IzlagaciDashboardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

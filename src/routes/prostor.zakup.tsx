@@ -10,21 +10,33 @@ import { venueSpaces } from "@/data/venue";
 import { site } from "@/data/site";
 import conferenceHall from "@/assets/conference-hall.jpg";
 
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { submitSpaceRentalInquiry } from "@/lib/api/inquiries";
+
 const TITLE = "Zakup prostora — Šumadija sajam Kragujevac";
 const DESC =
   "Upit za zakup hala, kongresne sale i otvorenih platoa Šumadija sajma za sajmove, konferencije, prezentacije i druge događaje.";
 
 export const Route = createFileRoute("/prostor/zakup")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("prostor-zakup", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Page,
 });
 
@@ -43,12 +55,19 @@ const schema = z.object({
 type Errors = Partial<Record<string, string>>;
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Zakup prostora i organizacija događaja";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const blocks = translation?.blocks || [];
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const f = new FormData(formEl);
     const parsed = schema.safeParse(Object.fromEntries(f.entries()));
     if (!parsed.success) {
       const next: Errors = {};
@@ -58,8 +77,26 @@ function Page() {
       return;
     }
     setErrors({});
+    setSubmitting(true);
+    const { error } = await submitSpaceRentalInquiry({
+      organization: parsed.data.organization,
+      contact_name: parsed.data.contact,
+      email: parsed.data.email,
+      phone: parsed.data.phone,
+      space_slug: parsed.data.space,
+      event_type: parsed.data.eventType,
+      date_from: parsed.data.dateFrom,
+      attendees: parsed.data.attendees,
+      message: parsed.data.message,
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error("Greška pri slanju upita. Pokušajte ponovo.");
+      return;
+    }
+    formEl.reset();
     setDone(true);
-    toast.success("Upit je poslat.");
+    toast.success("Upit je poslat i zabeležen.");
   };
 
   return (
@@ -100,7 +137,12 @@ function Page() {
                 <fieldset className="space-y-6">
                   <legend className="label-caps text-accent">Podnosilac upita</legend>
                   <div className="grid gap-6 md:grid-cols-2">
-                    <Field id="organization" label="Organizacija" required error={errors["organization"]}>
+                    <Field
+                      id="organization"
+                      label="Organizacija"
+                      required
+                      error={errors["organization"]}
+                    >
                       {(p) => <input {...p} name="organization" maxLength={120} />}
                     </Field>
                     <Field id="contact" label="Kontakt osoba" required error={errors["contact"]}>
@@ -134,13 +176,22 @@ function Page() {
                     </Field>
                     <Field id="eventType" label="Tip događaja" required error={errors["eventType"]}>
                       {(p) => (
-                        <input {...p} name="eventType" maxLength={120} placeholder="Konferencija, sajam, prezentacija…" />
+                        <input
+                          {...p}
+                          name="eventType"
+                          maxLength={120}
+                          placeholder="Konferencija, sajam, prezentacija…"
+                        />
                       )}
                     </Field>
                     <Field id="dateFrom" label="Željeni termin" required error={errors["dateFrom"]}>
                       {(p) => <input {...p} name="dateFrom" type="date" />}
                     </Field>
-                    <Field id="attendees" label="Očekivani broj učesnika" error={errors["attendees"]}>
+                    <Field
+                      id="attendees"
+                      label="Očekivani broj učesnika"
+                      error={errors["attendees"]}
+                    >
                       {(p) => <input {...p} name="attendees" inputMode="numeric" maxLength={10} />}
                     </Field>
                   </div>
@@ -154,8 +205,8 @@ function Page() {
                   </Field>
                 </fieldset>
 
-                <Button type="submit" size="lg">
-                  Pošaljite upit
+                <Button type="submit" size="lg" disabled={submitting}>
+                  {submitting ? "Slanje..." : "Pošaljite upit"}
                 </Button>
               </form>
             )}

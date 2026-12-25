@@ -20,6 +20,21 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Local environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Database dumps / backups
+backups/
+*.dump
+*.sql.gz
+
+# Local scratch & Supabase temp state
+scratch/
+scratch.html
+supabase/.temp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Newspaper } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
-import { news } from "@/data/news";
+import { getNews } from "@/lib/api/news";
+import { getFullMediaUrl } from "@/lib/api/storage";
 import type { NewsCategory } from "@/data/types";
 import { NEWS_CATEGORY_LABELS, longDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -23,14 +25,20 @@ export const Route = createFileRoute("/vesti/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: async ({ location }) => {
+    // Determine language, default to sr-Latn
+    const lang = (location.search as any)?.lang === 'en' ? 'en' : 'sr-Latn';
+    return await getNews(lang);
+  },
   component: Page,
 });
 
 function Page() {
+  const news = Route.useLoaderData();
   const [active, setActive] = useState<NewsCategory | "sve">("sve");
   const sorted = useMemo(
-    () => [...news].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
-    [],
+    () => [...news].sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || "")),
+    [news],
   );
   const list = active === "sve" ? sorted : sorted.filter((n) => n.category === active);
   const categories = Array.from(new Set(sorted.map((n) => n.category)));
@@ -61,15 +69,29 @@ function Page() {
           {list.map((article) => (
             <article key={article.id} className="group flex min-w-0 flex-col bg-card">
               <Link to="/vesti/$slug" params={{ slug: article.slug }} className="block">
-                <div className="aspect-[4/3] overflow-hidden bg-surface-2">
+                <div className="aspect-[4/3] overflow-hidden bg-surface-2 relative">
                   {article.image ? (
                     <img
-                      src={article.image}
+                      src={getFullMediaUrl(article.image)}
                       alt={article.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
+                        if (fallback) fallback.style.display = "flex";
+                      }}
                     />
                   ) : null}
+                  <div 
+                    className={cn(
+                      "h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 to-primary/5 text-primary p-6 text-center",
+                      article.image ? "hidden" : "flex"
+                    )}
+                  >
+                    <Newspaper className="h-8 w-8 opacity-50" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Šumadija Sajam</span>
+                  </div>
                 </div>
               </Link>
               <div className="flex flex-1 flex-col p-6">

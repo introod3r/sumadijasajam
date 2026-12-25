@@ -22,7 +22,11 @@ export function Field({ id, label, hint, error, required, className, children }:
         {required ? <span className="text-accent"> *</span> : null}
       </label>
       <div className="mt-2">
-        {children({ id, className: cn(CONTROL, error && "border-destructive"), "aria-invalid": Boolean(error) })}
+        {children({
+          id,
+          className: cn(CONTROL, error && "border-destructive"),
+          "aria-invalid": Boolean(error),
+        })}
       </div>
       {error ? (
         <p className="mt-2 text-xs font-medium text-destructive">{error}</p>
@@ -34,9 +38,7 @@ export function Field({ id, label, hint, error, required, className, children }:
 }
 
 export function FormCard({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("border bg-background p-6 md:p-10", className)}>{children}</div>
-  );
+  return <div className={cn("border bg-background p-6 md:p-10", className)}>{children}</div>;
 }
 
 export { CONTROL as controlClass };

@@ -9,6 +9,7 @@ import {
   monthShort,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { getFullMediaUrl } from "@/lib/api/storage";
 
 interface EventCardProps {
   event: FairEvent;
@@ -36,12 +37,28 @@ function StatusPill({ event }: { event: FairEvent }) {
   );
 }
 
-function DateBlock({ event, invert = false }: { event: FairEvent; invert?: boolean }) {
+function DateBlock({
+  event,
+  invert = false,
+  responsive = false,
+}: {
+  event: FairEvent;
+  invert?: boolean;
+  responsive?: boolean;
+}) {
   return (
-    <div className="shrink-0 text-center">
+    <div
+      className={cn(
+        "shrink-0",
+        responsive
+          ? "flex items-baseline gap-2 @[340px]:block @[340px]:text-center"
+          : "text-center",
+      )}
+    >
       <span
         className={cn(
-          "block font-display text-2xl font-bold leading-none tracking-tight",
+          "block font-display font-bold leading-none tracking-tight",
+          responsive ? "text-xl @[340px]:text-2xl" : "text-2xl",
           invert ? "text-primary-foreground" : "text-primary",
         )}
       >
@@ -49,7 +66,8 @@ function DateBlock({ event, invert = false }: { event: FairEvent; invert?: boole
       </span>
       <span
         className={cn(
-          "label-caps mt-1.5 block",
+          "label-caps block",
+          responsive ? "mt-0 @[340px]:mt-1.5" : "mt-1.5",
           invert ? "text-primary-foreground/60" : "text-muted-foreground",
         )}
       >
@@ -61,7 +79,12 @@ function DateBlock({ event, invert = false }: { event: FairEvent; invert?: boole
 
 function DefaultCard({ event, className }: { event: FairEvent; className?: string | undefined }) {
   return (
-    <article className={cn("group flex min-w-0 flex-col border bg-card", className)}>
+    <article
+      className={cn(
+        "@container group flex min-w-0 flex-col overflow-x-clip border bg-card",
+        className,
+      )}
+    >
       <Link
         to="/dogadjaji/$slug"
         params={{ slug: event.slug }}
@@ -70,7 +93,7 @@ function DefaultCard({ event, className }: { event: FairEvent; className?: strin
         <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
           {event.image ? (
             <img
-              src={event.image}
+              src={getFullMediaUrl(event.image)}
               alt={event.title}
               loading="lazy"
               width={1400}
@@ -87,11 +110,11 @@ function DefaultCard({ event, className }: { event: FairEvent; className?: strin
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5 md:p-6">
-        <div className="flex items-start gap-5 border-b pb-5">
-          <DateBlock event={event} />
-          <div className="min-w-0">
-            <h3 className="text-h3">
+      <div className="flex flex-1 flex-col p-5 @[340px]:p-6">
+        <div className="flex flex-col gap-3 border-b pb-4 @[340px]:flex-row @[340px]:items-start @[340px]:gap-5 @[340px]:pb-5">
+          <DateBlock event={event} responsive />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-[clamp(1.125rem,0.95rem+2.2cqi,1.375rem)] font-semibold leading-[1.2] tracking-[-0.015em] break-words">
               <Link
                 to="/dogadjaji/$slug"
                 params={{ slug: event.slug }}
@@ -100,15 +123,17 @@ function DefaultCard({ event, className }: { event: FairEvent; className?: strin
                 {event.title}
               </Link>
             </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-sm text-muted-foreground @[340px]:mt-2">
               {event.dateConfirmed
                 ? longDateRange(event.startDate, event.endDate)
                 : "Termin se potvrđuje"}
             </p>
           </div>
         </div>
-        <p className="mt-5 flex-1 text-sm leading-relaxed text-muted-foreground">{event.excerpt}</p>
-        <p className="label-caps mt-5 text-muted-foreground">{event.hall}</p>
+        <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground @[340px]:mt-5">
+          {event.excerpt}
+        </p>
+        <p className="label-caps mt-4 text-muted-foreground @[340px]:mt-5">{event.hall}</p>
       </div>
     </article>
   );
@@ -120,7 +145,7 @@ function FeaturedCard({ event, className }: { event: FairEvent; className?: stri
       <div className="relative aspect-[16/10] overflow-hidden bg-surface-2 lg:aspect-auto lg:min-h-[420px]">
         {event.image ? (
           <img
-            src={event.image}
+            src={getFullMediaUrl(event.image)}
             alt={event.title}
             loading="lazy"
             width={1400}
@@ -131,7 +156,7 @@ function FeaturedCard({ event, className }: { event: FairEvent; className?: stri
       </div>
       <div className="flex flex-col justify-center p-7 md:p-12">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="label-caps text-accent">{CATEGORY_LABELS[event.category]}</span>
+          <span className="label-caps text-primary font-bold">{CATEGORY_LABELS[event.category]}</span>
           <span className="h-px w-10 bg-gold" aria-hidden />
           <span className="label-caps text-muted-foreground">Izdvojena manifestacija</span>
         </div>

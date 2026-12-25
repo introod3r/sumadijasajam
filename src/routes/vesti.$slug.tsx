@@ -1,17 +1,26 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
-import { news } from "@/data/news";
-import { events } from "@/data/events";
-import type { NewsArticle } from "@/data/types";
+import { getArticleBySlug } from "@/lib/api/news";
+import { getEventBySlug } from "@/lib/api/events";
+import type { NewsArticle, FairEvent } from "@/data/types";
 import { NEWS_CATEGORY_LABELS, longDate } from "@/lib/format";
+import { getFullMediaUrl } from "@/lib/api/storage";
 import { Button } from "@/components/ui/button";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { NewsJsonLd } from "@/components/seo/JsonLd";
 
 export const Route = createFileRoute("/vesti/$slug")({
-  loader: ({ params }) => {
-    const article = news.find((n) => n.slug === params.slug);
+  loader: async ({ params }) => {
+    const lang = 'sr-Latn';
+    
+    const article = await getArticleBySlug(params.slug, lang);
     if (!article) throw notFound();
-    return { article };
+    let related = undefined;
+    if (article.relatedEventSlug) {
+       related = await getEventBySlug(article.relatedEventSlug, lang);
+    }
+    return { article, related };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -23,35 +32,42 @@ export const Route = createFileRoute("/vesti/$slug")({
       };
     }
     const { article } = loaderData;
-    const title = `${article.title} — Šumadija sajam`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: article.excerpt },
-        { property: "og:title", content: title },
-        { property: "og:description", content: article.excerpt },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+    const metaTitle = article.seo?.metaTitle || `${article.title} — Šumadija sajam`;
+    const metaDesc = article.seo?.metaDescription || article.excerpt;
+    const ogImage = article.image ? getFullMediaUrl(article.image) : "https://sumadijasajam.rs/og-image.jpg";
+    
+    const meta = [
+      { title: metaTitle },
+      { name: "description", content: metaDesc },
+      { property: "og:title", content: metaTitle },
+      { property: "og:description", content: metaDesc },
+      { property: "og:image", content: ogImage },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: ogImage },
+    ];
+    
+    if (article.seo?.keywords) {
+      meta.push({ name: "keywords", content: article.seo.keywords });
+    }
+    
+    return { meta };
   },
   notFoundComponent: NewsNotFound,
   component: NewsDetail,
 });
 
 function NewsDetail() {
-  const { article } = Route.useLoaderData() as { article: NewsArticle };
-  const related = article.relatedEventSlug
-    ? events.find((e) => e.slug === article.relatedEventSlug)
-    : undefined;
+  const { article, related } = Route.useLoaderData() as { article: NewsArticle, related?: FairEvent };
 
   return (
     <>
+      <NewsJsonLd article={article} />
       <PageHero
         label={NEWS_CATEGORY_LABELS[article.category]}
         title={article.title}
         description={longDate(article.publishedAt)}
-        {...(article.image ? { image: article.image } : {})}
+        {...(article.image ? { image: getFullMediaUrl(article.image) } : {})}
         crumbs={[
           { label: "Početna", to: "/" },
           { label: "Vesti", to: "/vesti" },
@@ -62,11 +78,7 @@ function NewsDetail() {
       <Section>
         <div className="measure-wide space-y-5">
           <p className="text-body-lg font-display font-semibold">{article.excerpt}</p>
-          {article.body.map((p) => (
-            <p key={p} className="text-body-lg text-muted-foreground">
-              {p}
-            </p>
-          ))}
+          <BlocksRenderer blocks={article.body || []} />
         </div>
 
         {related ? (

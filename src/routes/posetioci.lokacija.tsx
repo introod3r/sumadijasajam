@@ -6,21 +6,32 @@ import { Button } from "@/components/ui/button";
 import { site } from "@/data/site";
 import venueExterior from "@/assets/hero-venue.jpg";
 
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+
 const TITLE = "Lokacija i parking — Šumadija sajam Kragujevac";
 const DESC =
   "Kako doći do Šumadija sajma u Kragujevcu — automobilom, gradskim i međugradskim prevozom, sa informacijama o parkingu i pristupačnosti.";
 
 export const Route = createFileRoute("/posetioci/lokacija")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("posetioci-lokacija", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Page,
 });
 
@@ -55,19 +66,33 @@ const PARKING = [
 ];
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Lokacija i parking";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const blocks = translation?.blocks || [];
+
   return (
     <>
       <PageHero
         label="Posetioci"
-        title="Lokacija i parking"
-        description={DESC}
+        title={pageTitle}
+        description={pageDesc}
         image={venueExterior}
         crumbs={[
           { label: "Početna", to: "/" },
           { label: "Posetioci", to: "/posetioci" },
-          { label: "Lokacija" },
+          { label: "Lokacija i parking" },
         ]}
       />
+
+      {blocks.length > 2 && (
+        <Section tone="surface" className="border-b">
+          <div className="max-w-5xl mx-auto">
+            <BlocksRenderer blocks={blocks} />
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -82,6 +107,81 @@ function Page() {
                   <p className="mt-3 text-sm text-muted-foreground">{text}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Public Transport Schedule & Driving Instructions */}
+            <div className="mt-12 space-y-6">
+              <div className="border-l-2 border-accent pl-4">
+                <h3 className="text-xl font-display font-bold">Gradski autobuski prevoz do Šumadija sajma</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Autobusko stajalište nalazi se u neposrednoj blizini sajamskog kompleksa. Do sajma saobraćaju linije 9 i 12.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Linija 9 */}
+                <div className="rounded-xl border bg-surface/50 p-6 shadow-xs">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground font-bold text-sm">
+                        9
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-sm">Kozujevo – Cvetojevac</h4>
+                        <p className="text-xs text-muted-foreground">Staje direktno kod ulaza sajma</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded">
+                      Radni dan & Subota
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-3 text-xs">
+                    <div>
+                      <p className="font-semibold text-foreground mb-1">Smer A (Kozujevo ➔ Cvetojevac):</p>
+                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                        04:20 • 05:00 • 05:50 • 06:45 • 09:15 • 10:55 • 11:40 • 12:30 • 13:20 • 14:15 • 15:10 • 16:15 • 17:45 • 19:15 • 20:45 • 22:20
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground mb-1">Smer B (Cvetojevac ➔ Kozujevo):</p>
+                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                        05:00 • 05:50 • 06:45 • 07:40 • 10:05 • 11:45 • 12:30 • 13:20 • 14:10 • 15:05 • 16:00 • 17:00 • 18:30 • 20:00 • 21:30 • 23:00
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Linija 12 */}
+                <div className="rounded-xl border bg-surface/50 p-6 shadow-xs">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
+                        12
+                      </span>
+                      <div>
+                        <h4 className="font-bold text-sm">Metro – Stanovo – Metro</h4>
+                        <p className="text-xs text-muted-foreground">Kružna linija kroz grad</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                      Polasci
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-3 text-xs">
+                    <div>
+                      <p className="font-semibold text-foreground mb-1">Satnice polazaka:</p>
+                      <p className="font-mono text-muted-foreground leading-relaxed bg-background/80 p-2.5 rounded-lg border">
+                        05:20 • 05:55 • 06:40 • 07:50 • 08:40 • 09:30 • 10:25 • 12:00 • 13:10 • 14:15 • 15:15 • 16:10 • 17:10 • 18:30 • 19:30 • 20:30 • 22:15
+                      </p>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground italic pt-1">
+                      Napomena: Nedeljom se primenjuje redukovani red vožnje Javnog komunalnog preduzeća „Šumadija” Kragujevac.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 

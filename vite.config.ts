@@ -12,4 +12,18 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      host: "0.0.0.0",
+      port: 8080,
+      cors: true,
+      allowedHosts: true,
+    },
+    preview: {
+      host: "0.0.0.0",
+      port: 8080,
+      cors: true,
+      allowedHosts: true,
+    },
+  },
 });

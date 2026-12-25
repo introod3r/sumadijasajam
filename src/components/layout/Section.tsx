@@ -35,7 +35,9 @@ export function Section({
 }
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-[1320px] px-5 md:px-8", className)}>{children}</div>;
+  return (
+    <div className={cn("mx-auto w-full max-w-[1320px] px-5 md:px-8", className)}>{children}</div>
+  );
 }
 
 interface SectionHeaderProps {
@@ -48,9 +50,9 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ label, title, description, action, invert }: SectionHeaderProps) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 border-b pb-6 md:flex md:flex-wrap md:justify-between">
-      <div className="min-w-0">
-        <p className={cn("label-caps", invert ? "text-gold" : "text-accent")}>{label}</p>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b pb-6">
+      <div className="min-w-0 flex-1">
+        <p className={cn("label-caps", invert ? "text-gold" : "text-primary font-bold")}>{label}</p>
         <h2 className={cn("text-h2 mt-3", invert && "text-primary-foreground")}>{title}</h2>
         {description ? (
           <p
@@ -63,7 +65,7 @@ export function SectionHeader({ label, title, description, action, invert }: Sec
           </p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="shrink-0 pt-2 sm:pt-0">{action}</div> : null}
     </div>
   );
 }

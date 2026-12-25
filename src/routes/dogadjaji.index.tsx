@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
 import { EventCard } from "@/components/event/EventCard";
-import { events } from "@/data/events";
+import { getEvents } from "@/lib/api/events";
 import type { EventCategory } from "@/data/types";
 import { CATEGORY_LABELS, sortByDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import venueExterior from "@/assets/hero-venue.jpg";
 
-const TITLE = "Manifestacije 2026 — Šumadija sajam Kragujevac";
+const TITLE = "Predstojeće manifestacije — Šumadija sajam Kragujevac";
 const DESC =
   "Kompletan program sajamskih manifestacija Šumadija sajma u Kragujevcu: poljoprivreda, privreda, automobilizam, obrazovanje i kongresni skupovi.";
 
@@ -24,38 +24,48 @@ export const Route = createFileRoute("/dogadjaji/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ location }) => {
+    const lang = (location.search as any)?.lang === 'en' ? 'en' : 'sr-Latn';
+    return getEvents(lang);
+  },
   component: Page,
 });
 
 function Page() {
+  const events = Route.useLoaderData();
   const [active, setActive] = useState<EventCategory | "sve">("sve");
 
+  const upcomingEvents = useMemo(() => {
+    const todayStr = new Date().toISOString().split("T")[0]!;
+    return events.filter(e => e.status !== "zavrsen" && e.endDate >= todayStr);
+  }, [events]);
+
+  const activeYear = upcomingEvents[0]?.startDate?.slice(0, 4) || String(new Date().getFullYear());
+
   const categories = useMemo(() => {
-    const set = new Set(events.map((e) => e.category));
+    const set = new Set(upcomingEvents.map((e) => e.category));
     return Array.from(set) as EventCategory[];
-  }, []);
+  }, [upcomingEvents]);
 
   const list = useMemo(() => {
-    const sorted = sortByDate(events);
+    const sorted = sortByDate(upcomingEvents);
     return active === "sve" ? sorted : sorted.filter((e) => e.category === active);
-  }, [active]);
+  }, [active, upcomingEvents]);
 
   return (
     <>
       <PageHero
         label="Program"
-        title="Manifestacije 2026."
+        title={`Manifestacije ${activeYear}.`}
         description={DESC}
         image={venueExterior}
         crumbs={[{ label: "Početna", to: "/" }, { label: "Događaji" }]}
         aside={
           <div className="text-right">
             <span className="block font-display text-6xl font-bold leading-none">
-              {events.length}
+              {upcomingEvents.length}
             </span>
-            <span className="label-caps mt-2 block text-primary-foreground/60">
-              manifestacija
-            </span>
+            <span className="label-caps mt-2 block text-primary-foreground/60">manifestacija</span>
           </div>
         }
       />
@@ -83,6 +93,12 @@ function Page() {
             Za izabranu kategoriju trenutno nema najavljenih manifestacija.
           </p>
         ) : null}
+
+        <div className="mt-14 border-t pt-8 text-center">
+          <Link to="/dogadjaji/arhiva" className="text-muted-foreground hover:text-accent transition-colors underline underline-offset-4">
+            Pregledaj završene događaje u Arhivi
+          </Link>
+        </div>
       </Section>
     </>
   );

@@ -30,16 +30,18 @@ export function PageHero({
   className,
 }: PageHeroProps) {
   return (
-    <header className={cn("relative overflow-hidden bg-primary text-primary-foreground", className)}>
+    <header
+      className={cn("relative overflow-hidden bg-primary text-primary-foreground min-h-[35vh] flex flex-col justify-end", className)}
+    >
       {image ? (
         <>
           <img
             src={image}
             alt=""
             aria-hidden
-            className="absolute inset-0 h-full w-full object-cover opacity-25"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-40 transition-transform duration-700 hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/75 to-transparent" />
         </>
       ) : null}
       <Container className="relative py-14 md:py-20">

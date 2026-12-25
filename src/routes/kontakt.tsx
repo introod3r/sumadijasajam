@@ -8,6 +8,9 @@ import { Section } from "@/components/layout/Section";
 import { Field } from "@/components/form/Field";
 import { Button } from "@/components/ui/button";
 import { site } from "@/data/site";
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { submitContactInquiry } from "@/lib/api/inquiries";
 import venueExterior from "@/assets/hero-venue.jpg";
 
 const TITLE = "Kontakt — Šumadija sajam Kragujevac";
@@ -15,36 +18,44 @@ const DESC =
   "Kontakt podaci Šumadija sajma u Kragujevcu — telefon, e-mail, adresa i formular za upite izlagača, posetilaca i medija.";
 
 export const Route = createFileRoute("/kontakt")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: site.legalName,
-          url: "https://sumadijasajam.rs",
-          telephone: site.phone,
-          email: site.email,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "Kralja Petra I 27",
-            addressLocality: "Kragujevac",
-            postalCode: "34000",
-            addressCountry: "RS",
-          },
-        }),
-      },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("kontakt", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: site.legalName,
+            url: "https://sumadijasajam.rs",
+            telephone: site.phone,
+            email: site.email,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "Save Kovačevića bb",
+              addressLocality: "Kragujevac",
+              postalCode: "34000",
+              addressCountry: "RS",
+            },
+          }),
+        },
+      ],
+    };
+  },
   component: Page,
 });
 
@@ -66,12 +77,20 @@ const schema = z.object({
 type Errors = Partial<Record<string, string>>;
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Pišite nam";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const blocks = translation?.blocks || [];
+
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const parsed = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget).entries()));
+    const formEl = e.currentTarget;
+    const parsed = schema.safeParse(Object.fromEntries(new FormData(formEl).entries()));
     if (!parsed.success) {
       const next: Errors = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
@@ -80,26 +99,47 @@ function Page() {
       return;
     }
     setErrors({});
+    setSubmitting(true);
+    const { error } = await submitContactInquiry(parsed.data);
+    setSubmitting(false);
+    if (error) {
+      toast.error("Greška pri slanju poruke. Pokušajte ponovo.");
+      return;
+    }
+    formEl.reset();
     setDone(true);
-    toast.success("Poruka je poslata.");
+    toast.success("Poruka je poslata i zabeležena.");
   };
 
   const details = [
-    { icon: Phone, label: "Telefon", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
+    {
+      icon: Phone,
+      label: "Telefon",
+      value: site.phone,
+      href: `tel:${site.phone.replace(/\s/g, "")}`,
+    },
     { icon: Mail, label: "E-mail", value: site.email, href: `mailto:${site.email}` },
-    { icon: MapPin, label: "Adresa", value: site.address, href: site.mapUrl },
-    { icon: Clock, label: "Radno vreme", value: site.workingHours },
+    { icon: MapPin, label: "Adresa", value: "Save Kovačevića bb, 34000 Kragujevac", href: site.mapUrl },
+    { icon: Clock, label: "Radno vreme", value: "Ponedeljak – petak, 07.30 – 15.30" },
   ];
 
   return (
     <>
       <PageHero
         label="Kontakt"
-        title="Pišite nam"
-        description={DESC}
+        title={pageTitle}
+        description={pageDesc}
         image={venueExterior}
         crumbs={[{ label: "Početna", to: "/" }, { label: "Kontakt" }]}
       />
+
+      {blocks.length > 0 && (
+        <Section tone="surface" className="border-b">
+          <div className="max-w-4xl mx-auto">
+            <BlocksRenderer blocks={blocks} />
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -147,8 +187,8 @@ function Page() {
                 >
                   {(p) => <textarea {...p} name="message" rows={7} maxLength={1000} />}
                 </Field>
-                <Button type="submit" size="lg">
-                  Pošaljite poruku
+                <Button type="submit" size="lg" disabled={submitting}>
+                  {submitting ? "Slanje..." : "Pošaljite poruku"}
                 </Button>
               </form>
             )}
@@ -164,7 +204,9 @@ function Page() {
                 {href ? (
                   <a
                     href={href}
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                    {...(href.startsWith("http")
+                      ? { target: "_blank", rel: "noreferrer noopener" }
+                      : {})}
                     className="mt-2 block text-body-lg hover:text-accent"
                   >
                     {value}
@@ -174,6 +216,33 @@ function Page() {
                 )}
               </div>
             ))}
+
+            {/* Legal / Payment Info Card */}
+            <div className="bg-surface/60 p-6 border-t border-border">
+              <p className="label-caps text-accent font-bold">Podaci za pravna lica i plaćanja</p>
+              <div className="mt-3 space-y-2 text-xs font-mono">
+                <div>
+                  <span className="text-muted-foreground">Naziv:</span>{" "}
+                  <strong className="text-foreground">{site.legalName}</strong>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">PIB:</span>{" "}
+                  <strong className="text-foreground">{site.pib}</strong>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Matični broj:</span>{" "}
+                  <strong className="text-foreground">{site.maticniBroj}</strong>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Šifra delatnosti:</span>{" "}
+                  <span className="text-foreground">{site.sifraDelatnosti}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Tekući račun:</span>{" "}
+                  <strong className="text-accent">{site.tekuciRacun}</strong>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       </Section>

@@ -5,13 +5,20 @@ import { CATEGORY_LABELS, dayRange, monthShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Horizontal wayfinding band across the fair year. */
-export function CalendarBand({ events }: { events: FairEvent[] }) {
+export function CalendarBand({
+  events,
+  year,
+}: {
+  events: FairEvent[];
+  year?: string;
+}) {
+  const displayYear = year || events[0]?.startDate?.slice(0, 4) || String(new Date().getFullYear());
   return (
     <Section>
       <SectionHeader
         label="Kalendar"
-        title="Sajamska godina 2026."
-        description="Pregled celog kalendara manifestacija, od februara do novembra."
+        title={`Sajamska godina ${displayYear}.`}
+        description="Pregled celog kalendara manifestacija, od februara do decembra."
         action={
           <Link
             to="/dogadjaji/kalendar"

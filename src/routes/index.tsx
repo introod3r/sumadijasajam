@@ -8,8 +8,10 @@ import { Partners } from "@/components/home/Partners";
 import { StatsBand } from "@/components/home/StatsBand";
 import { UpcomingEvents } from "@/components/home/UpcomingEvents";
 import { VenuePreview } from "@/components/home/VenuePreview";
-import { events, getFeaturedEvent, getUpcomingEvents } from "@/data/events";
-import { news } from "@/data/news";
+import { getEvents, getFeaturedEvent, getUpcomingEvents } from "@/lib/api/events";
+import { getNews } from "@/lib/api/news";
+import { getActiveHero, resolveHeroCampaignWithEvent } from "@/lib/api/hero";
+import { getPartners } from "@/lib/api/partners";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,37 +20,66 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Kalendar sajamskih manifestacija 2026, izlagački prostor, kongresne sale i usluge zakupa u Kragujevcu.",
+          "Kalendar sajamskih manifestacija, izlagački prostor, kongresne sale i usluge zakupa u Kragujevcu.",
       },
       { property: "og:title", content: "Šumadija sajam — Kragujevac" },
       {
         property: "og:description",
         content:
-          "Sajamske manifestacije, izlagački i kongresni prostor u srcu Šumadije. Program za 2026. godinu.",
+          "Sajamske manifestacije, izlagački i kongresni prostor u srcu Šumadije. Aktuelni program događaja.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: async () => {
+    const [allEvents, heroCampaign, latestNews, partners] = await Promise.all([
+      getEvents(),
+      getActiveHero('sr-Latn'),
+      getNews('sr-Latn', 3),
+      getPartners(),
+    ]);
+    const todayStr = new Date().toISOString().split('T')[0]!;
+    const upcomingAll = allEvents.filter(
+      (e) => e.status !== 'zavrsen' && e.endDate >= todayStr
+    );
+    const activeYear = upcomingAll[0]?.startDate?.slice(0, 4) || String(new Date().getFullYear());
+    const calendarYearEvents = allEvents.filter((e) => e.startDate?.startsWith(activeYear));
+    const calendarEvents = calendarYearEvents.length > 0 ? calendarYearEvents : allEvents;
+    const upcoming = upcomingAll.slice(0, 4);
+    const featuredEvent =
+      upcomingAll.find((e) => e.featured) ||
+      upcomingAll[0] ||
+      allEvents.find((e) => e.featured) ||
+      allEvents[0];
+    const resolvedHero = resolveHeroCampaignWithEvent(heroCampaign, upcomingAll[0]);
+    return {
+      allEvents,
+      calendarEvents,
+      activeYear,
+      featuredEvent,
+      heroCampaign: resolvedHero,
+      upcoming,
+      latestNews,
+      partners,
+    };
+  },
   component: HomePage,
 });
 
 function HomePage() {
-  const hero = getFeaturedEvent();
-  const upcoming = getUpcomingEvents(4);
-  const featured = getFeaturedEvent();
-  const latestNews = news.slice(0, 3);
+  const { calendarEvents, activeYear, featuredEvent, heroCampaign, upcoming, latestNews, partners } = Route.useLoaderData();
 
   return (
     <>
-      <Hero event={hero} />
-      <UpcomingEvents events={upcoming} />
-      <CalendarBand events={events} />
-      <FeaturedFair event={featured} />
+      {heroCampaign ? <Hero campaign={heroCampaign} /> : null}
+      <UpcomingEvents events={upcoming} year={activeYear} />
+      <CalendarBand events={calendarEvents} year={activeYear} />
+      {featuredEvent ? <FeaturedFair event={featuredEvent} /> : null}
       <VenuePreview />
       <StatsBand />
       <NewsPreview articles={latestNews} />
-      <Partners />
+      <Partners partners={partners} />
       <Newsletter />
     </>
   );

@@ -8,6 +8,8 @@ import { getUpcomingEvents } from "@/data/events";
 import { faqs } from "@/data/venue";
 import { site } from "@/data/site";
 import { sortByDate } from "@/lib/format";
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
 import venueExterior from "@/assets/hero-venue.jpg";
 
 const TITLE = "Informacije za posetioce — Šumadija sajam Kragujevac";
@@ -15,16 +17,24 @@ const DESC =
   "Radno vreme, ulaznice, dolazak i parking, pristupačnost i odgovori na česta pitanja posetilaca Šumadija sajma u Kragujevcu.";
 
 export const Route = createFileRoute("/posetioci/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: "Informacije za posetioce — Šumadija sajam" },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("posetioci", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Page,
 });
 
@@ -32,7 +42,7 @@ const CARDS = [
   {
     icon: Clock,
     title: "Radno vreme",
-    text: "Radno vreme se objavljuje uz svaku manifestaciju. Kancelarije rade radnim danima 08.00—16.00.",
+    text: "Radno vreme se objavljuje uz svaku manifestaciju. Kancelarije rade radnim danima 07.30—15.30.",
   },
   {
     icon: Ticket,
@@ -42,16 +52,22 @@ const CARDS = [
   {
     icon: ParkingSquare,
     title: "Parking",
-    text: "Parking je obezbeđen u okviru sajamskog kompleksa, sa odvojenim ulazom za izlagače.",
+    text: "Parking je obezbeđen u okviru sajamskog kompleksa, sa preko 500 mesta za posetioce i izlagače.",
   },
   {
     icon: MapPin,
     title: "Lokacija",
-    text: site.address,
+    text: "Save Kovačevića bb, 34000 Kragujevac",
   },
 ];
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Planirajte posetu";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const blocks = translation?.blocks || [];
+
   const visitorFaqs = faqs.filter((f) => f.audience === "posetioci");
   const upcoming = sortByDate(getUpcomingEvents()).slice(0, 3);
 
@@ -59,8 +75,8 @@ function Page() {
     <>
       <PageHero
         label="Posetioci"
-        title="Planirajte posetu"
-        description={DESC}
+        title={pageTitle}
+        description={pageDesc}
         image={venueExterior}
         crumbs={[{ label: "Početna", to: "/" }, { label: "Posetioci" }]}
         aside={
@@ -69,6 +85,14 @@ function Page() {
           </Button>
         }
       />
+
+      {blocks.length > 2 && (
+        <Section tone="surface" className="border-b">
+          <div className="max-w-5xl mx-auto">
+            <BlocksRenderer blocks={blocks} />
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
@@ -88,7 +112,7 @@ function Page() {
           title="Naredne manifestacije"
           action={
             <Button asChild variant="outline">
-              <Link to="/dogadjaji/kalendar">Kalendar 2026.</Link>
+              <Link to="/dogadjaji/kalendar">Kalendar manifestacija</Link>
             </Button>
           }
         />

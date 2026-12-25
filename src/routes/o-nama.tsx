@@ -6,22 +6,34 @@ import { venueSpaces, partners } from "@/data/venue";
 import { site, statistics } from "@/data/site";
 import venueExterior from "@/assets/hero-venue.jpg";
 import hallInterior from "@/assets/hall-interior.jpg";
+import { departments } from "@/data/management";
+
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
 
 const TITLE = "O nama — Šumadija sajam Kragujevac";
 const DESC =
   "Šumadija sajam je sajamski i kongresni centar centralne Srbije u Kragujevcu — organizator manifestacija, domaćin izlagačima i partner institucijama.";
 
 export const Route = createFileRoute("/o-nama")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("o-nama", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Page,
 });
 
@@ -41,17 +53,32 @@ const VALUES = [
 ];
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Sajamski i kongresni centar centralne Srbije";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const customBlocks = translation?.blocks || [];
+
+  // If custom blocks are defined beyond basic hero/richText, render them
+  const hasCustomBlocks = customBlocks.length > 2;
+
   return (
     <>
       <PageHero
         label="O nama"
-        title="Sajamski i kongresni centar centralne Srbije"
-        description={DESC}
+        title={pageTitle}
+        description={pageDesc}
         image={venueExterior}
         crumbs={[{ label: "Početna", to: "/" }, { label: "O nama" }]}
       />
 
-      <Section>
+      {hasCustomBlocks ? (
+        <Section>
+          <BlocksRenderer blocks={customBlocks} />
+        </Section>
+      ) : (
+        <>
+          <Section>
         <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
           <div className="min-w-0">
             <p className="label-caps text-accent">Ko smo</p>
@@ -139,6 +166,59 @@ function Page() {
         </ul>
       </Section>
 
+      {/* Rukovodstvo i Službe */}
+      <Section id="menadzment">
+        <SectionHeader
+          label="Struktura i tim"
+          title="Rukovodstvo i Službe sajma"
+          description="Direktni kontakti direkcije, marketinga, manifestacija i tehničke službe."
+        />
+
+        <div className="mt-12 grid gap-8 md:grid-cols-2">
+          {departments.map((dept) => (
+            <div key={dept.name} className="rounded-xl border bg-surface/40 p-6 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="h-2 w-2 rounded-full bg-accent" />
+                  <h3 className="text-xl font-display font-bold">{dept.name}</h3>
+                </div>
+                {dept.description && (
+                  <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
+                    {dept.description}
+                  </p>
+                )}
+
+                <div className="space-y-4">
+                  {dept.members.map((member) => (
+                    <div key={member.name} className="p-3.5 rounded-lg bg-background border border-border/80 text-sm">
+                      <p className="font-bold text-foreground">{member.name}</p>
+                      <p className="text-xs text-accent font-medium mt-0.5">{member.role}</p>
+                      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
+                        {member.phone && (
+                          <a href={`tel:${member.phone.replace(/\s/g, "")}`} className="hover:text-accent">
+                            Tel: {member.phone}
+                          </a>
+                        )}
+                        {member.mobile && (
+                          <a href={`tel:${member.mobile.replace(/\s/g, "")}`} className="text-accent hover:underline font-semibold">
+                            Mob: {member.mobile}
+                          </a>
+                        )}
+                        {member.email && (
+                          <a href={`mailto:${member.email}`} className="hover:text-foreground">
+                            {member.email}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
       <Section>
         <SectionHeader label="Saradnja" title="Institucije i partneri" />
         <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
@@ -149,6 +229,8 @@ function Page() {
           ))}
         </ul>
       </Section>
+        </>
+      )}
     </>
   );
 }

@@ -2,22 +2,22 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/layout/PageHero";
 import { Section } from "@/components/layout/Section";
 import { EventCard } from "@/components/event/EventCard";
-import { events } from "@/data/events";
+import { getEventBySlug, getEvents } from "@/lib/api/events";
 import type { FairEvent } from "@/data/types";
 import { site } from "@/data/site";
-import {
-  CATEGORY_LABELS,
-  STATUS_LABELS,
-  longDateRange,
-  sortByDate,
-} from "@/lib/format";
+import { CATEGORY_LABELS, STATUS_LABELS, longDateRange, sortByDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { getFullMediaUrl } from "@/lib/api/storage";
+import { EventJsonLd } from "@/components/seo/JsonLd";
 
 export const Route = createFileRoute("/dogadjaji/$slug")({
-  loader: ({ params }) => {
-    const event = events.find((e) => e.slug === params.slug);
+  loader: async ({ params }) => {
+    const lang = 'sr-Latn';
+    
+    const event = await getEventBySlug(params.slug, lang);
     if (!event) throw notFound();
-    return { event };
+    const allEvents = await getEvents(lang);
+    return { event, allEvents };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -29,25 +29,34 @@ export const Route = createFileRoute("/dogadjaji/$slug")({
       };
     }
     const { event } = loaderData;
-    const title = `${event.title} — Šumadija sajam Kragujevac`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: event.excerpt },
-        { property: "og:title", content: title },
-        { property: "og:description", content: event.excerpt },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+    const metaTitle = event.seo?.metaTitle || `${event.title} — Šumadija sajam Kragujevac`;
+    const metaDesc = event.seo?.metaDescription || event.excerpt;
+    const ogImage = event.image ? getFullMediaUrl(event.image) : "https://sumadijasajam.rs/og-image.jpg";
+    
+    const meta = [
+      { title: metaTitle },
+      { name: "description", content: metaDesc },
+      { property: "og:title", content: metaTitle },
+      { property: "og:description", content: metaDesc },
+      { property: "og:image", content: ogImage },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: ogImage },
+    ];
+    
+    if (event.seo?.keywords) {
+      meta.push({ name: "keywords", content: event.seo.keywords });
+    }
+    
+    return { meta };
   },
   notFoundComponent: EventNotFound,
   component: EventDetail,
 });
 
 function EventDetail() {
-  const { event } = Route.useLoaderData() as { event: FairEvent };
-  const related = sortByDate(events)
+  const { event, allEvents } = Route.useLoaderData() as { event: FairEvent; allEvents: FairEvent[] };
+  const related = sortByDate(allEvents)
     .filter((e) => e.slug !== event.slug && e.category === event.category)
     .slice(0, 3);
 
@@ -62,11 +71,12 @@ function EventDetail() {
 
   return (
     <>
+      <EventJsonLd event={event} />
       <PageHero
-        label={CATEGORY_LABELS[event.category]}
         title={event.title}
+        label={`${CATEGORY_LABELS[event.category]} • ${site.name}`}
         description={event.excerpt}
-        {...(event.image ? { image: event.image } : {})}
+        {...(event.image ? { image: getFullMediaUrl(event.image) } : {})}
         crumbs={[
           { label: "Početna", to: "/" },
           { label: "Događaji", to: "/dogadjaji" },
@@ -96,7 +106,10 @@ function EventDetail() {
                 <h2 className="text-h3 border-b pb-4">Program</h2>
                 <ul className="divide-y">
                   {event.program.map((item) => (
-                    <li key={`${item.day}-${item.time}-${item.title}`} className="grid gap-2 py-5 sm:grid-cols-[140px_minmax(0,1fr)]">
+                    <li
+                      key={`${item.day}-${item.time}-${item.title}`}
+                      className="grid gap-2 py-5 sm:grid-cols-[140px_minmax(0,1fr)]"
+                    >
                       <div className="label-caps text-accent">
                         {item.day} · {item.time}
                       </div>

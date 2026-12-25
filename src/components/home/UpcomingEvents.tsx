@@ -3,13 +3,20 @@ import { EventCard } from "@/components/event/EventCard";
 import { Section, SectionHeader } from "@/components/layout/Section";
 import type { FairEvent } from "@/data/types";
 
-export function UpcomingEvents({ events }: { events: FairEvent[] }) {
+export function UpcomingEvents({
+  events,
+  year,
+}: {
+  events: FairEvent[];
+  year?: string;
+}) {
+  const displayYear = year || events[0]?.startDate?.slice(0, 4) || String(new Date().getFullYear());
   return (
     <Section tone="surface">
       <SectionHeader
-        label="Program 2026."
+        label={`Program ${displayYear}.`}
         title="Predstojeće manifestacije"
-        description="Sajamske manifestacije u organizaciji Šumadija sajma, po redosledu održavanja."
+        description="Sajamske manifestacije u organizaciji Šumadija sajma, automatski poređane po kalendaru održavanja."
         action={
           <Link
             to="/dogadjaji"

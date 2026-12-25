@@ -5,32 +5,50 @@ import { venueSpaces } from "@/data/venue";
 import { site } from "@/data/site";
 import { Button } from "@/components/ui/button";
 import venueExterior from "@/assets/hero-venue.jpg";
+import { InteractiveFloorPlan } from "@/components/venue/InteractiveFloorPlan";
+
+import { getPageBySlug } from "@/lib/api/pages";
+import { BlocksRenderer } from "@/components/public/BlocksRenderer";
 
 const TITLE = "Izlagački i kongresni prostor — Šumadija sajam";
 const DESC =
   "Hale, kongresna sala i otvoreni platoi Šumadija sajma u Kragujevcu — tehnička opremljenost i mogućnosti zakupa za organizatore i izlagače.";
 
 export const Route = createFileRoute("/prostor/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async () => {
+    const page = await getPageBySlug("prostor", "sr-Latn");
+    return { page };
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData?.page?.translation?.title || TITLE;
+    const desc = loaderData?.page?.translation?.seo_metadata?.description || DESC;
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Page,
 });
 
 function Page() {
+  const { page } = Route.useLoaderData();
+  const translation = page?.translation;
+  const pageTitle = translation?.title || "Hale, kongresna sala i platoi";
+  const pageDesc = translation?.seo_metadata?.description || DESC;
+  const blocks = translation?.blocks || [];
+
   return (
     <>
       <PageHero
         label="Prostor"
-        title="Hale, kongresna sala i platoi"
-        description={DESC}
+        title={pageTitle}
+        description={pageDesc}
         image={venueExterior}
         crumbs={[{ label: "Početna", to: "/" }, { label: "Prostor" }]}
         aside={
@@ -39,6 +57,14 @@ function Page() {
           </Button>
         }
       />
+
+      {blocks.length > 2 && (
+        <Section tone="surface" className="border-b">
+          <div className="max-w-5xl mx-auto">
+            <BlocksRenderer blocks={blocks} />
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div className="space-y-px bg-border">
@@ -95,6 +121,20 @@ function Page() {
               </div>
             </article>
           ))}
+        </div>
+      </Section>
+
+      <Section tone="surface">
+        <div className="space-y-6">
+          <div>
+            <p className="label-caps text-accent font-bold">Interaktivni plan</p>
+            <h2 className="text-h2 mt-2">Digitalna mapa sajamskih hala i štandova</h2>
+            <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
+              Pregledajte raspored štandova u Hali A, Hali B i na otvorenom platou. Kliknite na bilo koji štand za uvid u dimenzije, status ili rezervaciju.
+            </p>
+          </div>
+
+          <InteractiveFloorPlan />
         </div>
       </Section>
 

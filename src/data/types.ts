@@ -4,6 +4,15 @@
  * mock modules with a data layer that returns the same shapes.
  */
 
+export interface SeoMetadata {
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+}
+
+export type TranslationRecord<T> = Record<string, Partial<T>>;
+
+
 export type EventCategory =
   | "poljoprivreda"
   | "privreda"
@@ -21,13 +30,25 @@ export interface EventProgramItem {
   day: string;
   time: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface EventExhibitor {
   name: string;
   hall: string;
   stand: string;
+}
+
+export interface Exhibitor {
+  id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  description?: string;
+  website?: string;
+  email?: string;
+  phone?: string;
+  status: "aktivan" | "otkazan";
 }
 
 export interface EventDocument {
@@ -54,12 +75,15 @@ export interface FairEvent {
   location: string;
   hall: string;
   organizer: string;
-  registrationUrl?: string;
-  image?: string;
-  featured?: boolean;
+  registrationUrl?: string | undefined;
+  image?: string | undefined;
+  featured?: boolean | undefined;
   program: EventProgramItem[];
   exhibitors: EventExhibitor[];
   documents: EventDocument[];
+  _translationStatus?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | undefined;
+  seo?: SeoMetadata;
+  translations?: TranslationRecord<FairEvent>;
 }
 
 export type NewsCategory = "najave" | "sa-sajmova" | "mediji" | "saopstenja";
@@ -74,6 +98,8 @@ export interface NewsArticle {
   publishedAt: string;
   image?: string;
   relatedEventSlug?: string;
+  seo?: SeoMetadata;
+  translations?: TranslationRecord<NewsArticle>;
 }
 
 export interface VenueSpace {

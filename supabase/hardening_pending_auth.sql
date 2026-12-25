@@ -1,0 +1,13 @@
+-- =============================================================================
+-- APPLIED — See supabase/migrations/20261224211500_production_auth_rls_hardening.sql
+-- =============================================================================
+-- All steps from this file have been applied to project zpctwlqjbieaqbxxmqzz:
+--   1. Added missing media:update & system:admin permissions to superadmin
+--   2. Enabled RLS on public.media_assets
+--   3. Tightened all permissive ALL TO public CMS policies to TO authenticated
+--      with public.has_permission(...) checks (public read/insert preserved)
+--   4. Fixed mutable search_path = public on all 6 functions
+--   5. Revoked EXECUTE FROM PUBLIC/anon on SECURITY DEFINER functions
+--      (keeping GRANT EXECUTE ON public.has_permission TO authenticated)
+--   6. Removed demo login fallback in src/lib/auth/adminAuth.ts & src/routes/login.tsx
+-- =============================================================================

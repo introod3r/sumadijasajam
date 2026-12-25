@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Newspaper } from "lucide-react";
 import { Section, SectionHeader } from "@/components/layout/Section";
 import type { NewsArticle } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { getFullMediaUrl } from "@/lib/api/storage";
+import { longDate } from "@/lib/format";
 
 const CATEGORY_LABELS: Record<NewsArticle["category"], string> = {
   najave: "Najave",
@@ -13,7 +15,7 @@ const CATEGORY_LABELS: Record<NewsArticle["category"], string> = {
 
 export function NewsPreview({ articles }: { articles: NewsArticle[] }) {
   return (
-    <Section tone="default" id="vesti">
+    <Section tone="default" id="vesti" className="content-visibility-auto">
       <SectionHeader
         label="Vesti i najave"
         title="Iz institucije"
@@ -39,33 +41,50 @@ export function NewsPreview({ articles }: { articles: NewsArticle[] }) {
             )}
           >
             <Link
-              to="/vesti"
+              to="/vesti/$slug"
+              params={{ slug: article.slug }}
               className="block overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
                 {article.image ? (
                   <img
-                    src={article.image}
+                    src={getFullMediaUrl(article.image)}
                     alt={article.title}
                     loading="lazy"
+                    decoding="async"
                     width={800}
                     height={500}
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                      const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
+                      if (fallback) fallback.style.display = "flex";
+                    }}
                   />
                 ) : null}
+                <div 
+                  className={cn(
+                    "h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 to-primary/5 text-primary p-6 text-center",
+                    article.image ? "hidden" : "flex"
+                  )}
+                >
+                  <Newspaper className="h-8 w-8 opacity-50" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Šumadija Sajam</span>
+                </div>
               </div>
             </Link>
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="label-caps text-accent">{CATEGORY_LABELS[article.category]}</span>
+                <span className="label-caps text-primary font-bold">{CATEGORY_LABELS[article.category]}</span>
                 <span className="text-xs text-muted-foreground" aria-label="Datum objave">
-                  {article.publishedAt}
+                  {article.publishedAt ? longDate(article.publishedAt) : ""}
                 </span>
               </div>
               <h3 className="text-h3 mt-4">
                 <Link
-                  to="/vesti"
-                  className="decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-primary group-hover:underline"
+                  to="/vesti/$slug"
+                  params={{ slug: article.slug }}
+                  className="inline-block py-1 decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-primary group-hover:underline"
                 >
                   {article.title}
                 </Link>

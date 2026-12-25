@@ -19,14 +19,14 @@ Institutional calm and spatial clarity — a steel-and-glass hall at first light
 
 ### Color tokens (`src/styles.css`, oklch)
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--primary` | deep forest green `#0C2A1E` | header, footer, institutional bands, hero scrim |
-| `--primary-soft` | `#14503A` | secondary surfaces on dark, hover states |
-| `--accent` | warm orange `#E4761B` | CTAs, event status, active nav indicator — **only** |
-| `--gold` | champagne `#C9A84C` | one premium accent per screen (statistics, featured fair rule) |
-| `--background` / `--surface` | white / light gray | content areas, cards |
-| `--foreground` / `--muted-foreground` | dark gray tiers | body and secondary text |
+| Token                                 | Value                       | Use                                                            |
+| ------------------------------------- | --------------------------- | -------------------------------------------------------------- |
+| `--primary`                           | deep forest green `#0C2A1E` | header, footer, institutional bands, hero scrim                |
+| `--primary-soft`                      | `#14503A`                   | secondary surfaces on dark, hover states                       |
+| `--accent`                            | warm orange `#E4761B`       | CTAs, event status, active nav indicator — **only**            |
+| `--gold`                              | champagne `#C9A84C`         | one premium accent per screen (statistics, featured fair rule) |
+| `--background` / `--surface`          | white / light gray          | content areas, cards                                           |
+| `--foreground` / `--muted-foreground` | dark gray tiers             | body and secondary text                                        |
 
 Rule enforced in review: never more than three dominant colors on a page; orange never used decoratively.
 

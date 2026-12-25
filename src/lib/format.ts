@@ -31,7 +31,9 @@ const MONTHS_LONG = [
 ];
 
 function parts(iso: string) {
-  const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
+  if (!iso) return { y: 0, m: 1, d: 1 };
+  const datePart = iso.split("T")[0];
+  const [y = 0, m = 1, d = 1] = datePart.split("-").map(Number);
   return { y, m: m - 1, d };
 }
 
