@@ -399,3 +399,163 @@ export async function setActiveHero(id: string) {
   // Activate selected
   return await supabase.from("hero_campaigns").update({ is_active: true }).eq("id", id);
 }
+
+export type HeroSyncAction = "created" | "updated" | "noop" | "skipped_manual" | "error";
+
+/**
+ * Ensures the next upcoming calendar fair exists as a real Hero Campaign row in CMS
+ * whenever auto-calendar mode is active (or no active campaign exists).
+ * Preserves previous auto-calendar campaigns as inactive historical records instead of overwriting them.
+ */
+export async function syncAutoHeroCampaignFromEvent(
+  nextEvent: FairEvent,
+  options?: { force?: boolean; languageCode?: string }
+): Promise<{ action: HeroSyncAction; campaign?: HeroCampaignWithTranslation; error?: Error | null }> {
+  const languageCode = options?.languageCode || "sr-Latn";
+  const force = Boolean(options?.force);
+
+  try {
+    const existingList = await getAdminHeroesList(languageCode);
+    const active = existingList.find((c) => c.is_active) || null;
+
+    // Respect manual pinned campaign unless user explicitly pressed "Sinhronizuj sa kalendarom"
+    if (active && !active.auto_from_calendar && !force) {
+      return { action: "skipped_manual", campaign: active, error: null };
+    }
+
+    const targetLink = `/dogadjaji/${nextEvent.slug}`;
+    const normalizedTitle = nextEvent.title.trim().toLowerCase();
+    const expectedSubtitle = CATEGORY_LABELS[nextEvent.category] || "Sajamski program";
+    const expectedDateFact = nextEvent.dateConfirmed
+      ? longDateRange(nextEvent.startDate, nextEvent.endDate)
+      : "Termin u najavi";
+    const expectedHall = nextEvent.hall || "Hala Šumadija sajma";
+    const expectedLocation = nextEvent.location || "Šumadija sajam, Kragujevac";
+    const expectedOrganizer = nextEvent.organizer || "Šumadija sajam";
+    const expectedImage = nextEvent.image || null;
+
+    const matching = existingList.find((c) => {
+      const link = (c.translation?.secondary_button_link || "").trim();
+      const title = (c.translation?.title || "").trim().toLowerCase();
+      return link === targetLink || title === normalizedTitle;
+    });
+
+    if (matching) {
+      const t = matching.translation;
+      const isAlreadySynced =
+        matching.is_active &&
+        Boolean(matching.auto_from_calendar) &&
+        (matching.image_id || null) === expectedImage &&
+        (t?.title || "") === nextEvent.title &&
+        (t?.subtitle || "") === expectedSubtitle &&
+        (t?.description || "") === (nextEvent.excerpt || "") &&
+        (t?.secondary_button_link || "") === targetLink &&
+        (t?.fact_1_value || "") === expectedDateFact &&
+        (t?.fact_2_value || "") === expectedHall;
+
+      if (isAlreadySynced) {
+        return { action: "noop", campaign: matching, error: null };
+      }
+
+      // Deactivate previous active campaign(s) while preserving their title/content
+      const { error: deactErr } = await supabase
+        .from("hero_campaigns")
+        .update({ is_active: false, auto_from_calendar: false })
+        .neq("id", matching.id)
+        .or("is_active.eq.true,auto_from_calendar.eq.true");
+      if (deactErr) return { action: "error", error: new Error(deactErr.message) };
+
+      const updatePayload: Partial<CmsHeroCampaignTranslation> = {
+        language_code: languageCode,
+        title: nextEvent.title,
+        subtitle: expectedSubtitle,
+        badge:
+          t?.badge?.trim() ||
+          (nextEvent.status === "u-toku" ? "U TOKU" : "SLEDEĆA MANIFESTACIJA"),
+        description: nextEvent.excerpt || t?.description || "",
+        primary_button_text: t?.primary_button_text?.trim() || "Postanite izlagač",
+        primary_button_link: t?.primary_button_link?.trim() || "/izlagaci/prijava",
+        secondary_button_text: t?.secondary_button_text?.trim() || "Program manifestacije",
+        secondary_button_link: targetLink,
+        fact_1_label: t?.fact_1_label?.trim() || "Termin",
+        fact_1_value: expectedDateFact,
+        fact_2_label: t?.fact_2_label?.trim() || "Prostor",
+        fact_2_value: expectedHall,
+        fact_3_label: t?.fact_3_label?.trim() || "Lokacija",
+        fact_3_value: expectedLocation,
+        fact_4_label: t?.fact_4_label?.trim() || "Organizator",
+        fact_4_value: expectedOrganizer,
+      };
+
+      const { error: updErr } = await updateAdminHero(
+        matching.id,
+        { is_active: true, auto_from_calendar: true, image_id: expectedImage },
+        updatePayload
+      );
+      if (updErr) return { action: "error", error: new Error(updErr.message) };
+
+      return { action: "updated", error: null };
+    }
+
+    // No campaign row exists yet for this upcoming fair -> create a real row & deactivate old auto row
+    const { error: deactPrevErr } = await supabase
+      .from("hero_campaigns")
+      .update({ is_active: false, auto_from_calendar: false })
+      .or("is_active.eq.true,auto_from_calendar.eq.true");
+    if (deactPrevErr) return { action: "error", error: new Error(deactPrevErr.message) };
+
+    const { data: createdCore, error: coreErr } = await supabase
+      .from("hero_campaigns")
+      .insert({
+        is_active: true,
+        auto_from_calendar: true,
+        image_id: expectedImage,
+      })
+      .select()
+      .single();
+
+    if (coreErr || !createdCore) {
+      return { action: "error", error: new Error(coreErr?.message || "Neuspešno kreiranje kampanje.") };
+    }
+
+    const { data: createdTrans, error: transErr } = await supabase
+      .from("hero_campaign_translations")
+      .insert({
+        campaign_id: createdCore.id,
+        language_code: languageCode,
+        badge: nextEvent.status === "u-toku" ? "U TOKU" : "SLEDEĆA MANIFESTACIJA",
+        subtitle: expectedSubtitle,
+        title: nextEvent.title,
+        description: nextEvent.excerpt || "",
+        primary_button_text: "Postanite izlagač",
+        primary_button_link: "/izlagaci/prijava",
+        secondary_button_text: "Program manifestacije",
+        secondary_button_link: targetLink,
+        fact_1_label: "Termin",
+        fact_1_value: expectedDateFact,
+        fact_2_label: "Prostor",
+        fact_2_value: expectedHall,
+        fact_3_label: "Lokacija",
+        fact_3_value: expectedLocation,
+        fact_4_label: "Organizator",
+        fact_4_value: expectedOrganizer,
+      })
+      .select()
+      .single();
+
+    if (transErr) {
+      return { action: "error", error: new Error(transErr.message) };
+    }
+
+    return {
+      action: "created",
+      campaign: {
+        ...createdCore,
+        translation: createdTrans,
+      },
+      error: null,
+    };
+  } catch (err: any) {
+    return { action: "error", error: err instanceof Error ? err : new Error(String(err)) };
+  }
+}

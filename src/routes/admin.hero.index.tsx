@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { 
   Plus, 
   CheckCircle2, 
@@ -18,7 +18,8 @@ import {
   Search, 
   Tag, 
   Image as ImageIcon,
-  Sparkles
+  CalendarSync,
+  RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,8 +75,12 @@ import {
   setActiveHero, 
   HeroCampaignWithTranslation, 
   createAdminHero,
-  updateAdminHero
+  updateAdminHero,
+  syncAutoHeroCampaignFromEvent
 } from "@/lib/api/hero";
+import { getEvents } from "@/lib/api/events";
+import type { FairEvent } from "@/data/types";
+import { getFullMediaUrl, getOptimizedMediaUrl } from "@/lib/api/storage";
 
 export const Route = createFileRoute("/admin/hero/")({
   component: AdminHeroIndex,
@@ -159,6 +164,9 @@ function AdminHeroIndex() {
   const [sortOrder, setSortOrder] = useState("date-desc");
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const [updatingCategoryId, setUpdatingCategoryId] = useState<string | null>(null);
+  const [nextEvent, setNextEvent] = useState<FairEvent | null>(null);
+  const [syncingCalendar, setSyncingCalendar] = useState(false);
+  const didAutoSyncRef = useRef(false);
 
   const fetchCampaigns = async () => {
     setLoading(true);
@@ -167,8 +175,77 @@ function AdminHeroIndex() {
     setLoading(false);
   };
 
+  const getNextUpcomingEvent = async (): Promise<FairEvent | null> => {
+    const allEvents = await getEvents("sr-Latn");
+    const todayStr = new Date().toISOString().split("T")[0]!;
+    const upcoming = allEvents
+      .filter((e) => e.status !== "zavrsen" && e.endDate >= todayStr)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    return upcoming[0] || null;
+  };
+
+  const handleSyncFromCalendar = async (force: boolean = true, silent: boolean = false) => {
+    setSyncingCalendar(true);
+    const targetEvent = nextEvent || (await getNextUpcomingEvent());
+    setNextEvent(targetEvent);
+
+    if (!targetEvent) {
+      setSyncingCalendar(false);
+      if (!silent) toast.info("Trenutno nema predstojećih manifestacija u kalendaru.");
+      return;
+    }
+
+    const result = await syncAutoHeroCampaignFromEvent(targetEvent, { force });
+    setSyncingCalendar(false);
+
+    if (result.action === "error") {
+      if (!silent) {
+        toast.error("Greška pri sinhronizaciji sa kalendarom: " + (result.error?.message || ""));
+      }
+      return;
+    }
+
+    if (result.action === "created") {
+      toast.success(`Kreirana Hero kampanja iz kalendara: ${targetEvent.title}`, {
+        description: "Prethodna kampanja je sačuvana kao neaktivna.",
+      });
+      await fetchCampaigns();
+    } else if (result.action === "updated") {
+      toast.success(`Hero kampanja sinhronizovana: ${targetEvent.title}`);
+      await fetchCampaigns();
+    } else if (result.action === "noop" && !silent) {
+      toast.info(`Hero kampanja „${targetEvent.title}” je već aktuelna.`);
+    }
+  };
+
   useEffect(() => {
-    fetchCampaigns();
+    if (didAutoSyncRef.current) return;
+    didAutoSyncRef.current = true;
+
+    (async () => {
+      setLoading(true);
+      const [heroes, upcomingNext] = await Promise.all([
+        getAdminHeroesList(),
+        getNextUpcomingEvent(),
+      ]);
+      setNextEvent(upcomingNext);
+      setCampaigns(heroes);
+      setLoading(false);
+
+      if (upcomingNext) {
+        const res = await syncAutoHeroCampaignFromEvent(upcomingNext, { force: false });
+        if (res.action === "created") {
+          toast.success(`Automatski kreirana Hero kampanja: ${upcomingNext.title}`, {
+            description: "Sinhronizovano sa kalendarom sajmova.",
+          });
+          const refreshed = await getAdminHeroesList();
+          setCampaigns(refreshed);
+        } else if (res.action === "updated") {
+          const refreshed = await getAdminHeroesList();
+          setCampaigns(refreshed);
+        }
+      }
+    })();
   }, []);
 
   // Collect all unique categories
@@ -348,7 +425,24 @@ function AdminHeroIndex() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {nextEvent && (
+            <Button
+              variant="outline"
+              onClick={() => handleSyncFromCalendar(true, false)}
+              disabled={syncingCalendar}
+              className="gap-2 shadow-sm border-emerald-500/30 hover:bg-emerald-500/10"
+              title={`Sinhronizuj sledeću manifestaciju: ${nextEvent.title}`}
+            >
+              {syncingCalendar ? (
+                <RefreshCw className="h-4 w-4 animate-spin text-emerald-600" />
+              ) : (
+                <CalendarSync className="h-4 w-4 text-emerald-600" />
+              )}
+              Sinhronizuj iz kalendara
+            </Button>
+          )}
+
           <Button 
             variant="outline" 
             onClick={() => setIsNewCategoryDialogOpen(true)}
@@ -587,11 +681,27 @@ function AdminHeroIndex() {
                       )}
                     </TableCell>
 
-                    {/* Title */}
+                    {/* Title + real thumbnail preview */}
                     <TableCell className="font-medium">
-                      <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-lg bg-surface border flex items-center justify-center text-muted-foreground shrink-0 group-hover:border-accent/40 transition-colors">
-                          <ImageIcon className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-14 rounded-lg bg-surface border overflow-hidden flex items-center justify-center text-muted-foreground shrink-0 group-hover:border-accent/40 transition-colors">
+                          {c.image_id ? (
+                            <img
+                              src={getOptimizedMediaUrl(c.image_id, { width: 120, height: 80 })}
+                              alt={c.translation?.title || "Hero"}
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => {
+                                const fallback = getFullMediaUrl(c.image_id);
+                                if (fallback && e.currentTarget.src !== fallback) {
+                                  e.currentTarget.src = fallback;
+                                }
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <ImageIcon className="h-4 w-4" />
+                          )}
                         </div>
                         <div className="min-w-0 flex items-center gap-2 flex-wrap">
                           <Link 
@@ -660,8 +770,13 @@ function AdminHeroIndex() {
                     </TableCell>
 
                     {/* Subtitle */}
-                    <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
-                      {c.translation?.subtitle || "-"}
+                    <TableCell className="text-xs text-muted-foreground max-w-[220px]">
+                      <div className="truncate">{c.translation?.subtitle || "-"}</div>
+                      {c.translation?.fact_1_value && (
+                        <div className="text-[11px] text-muted-foreground/80 truncate mt-0.5 tabular-nums">
+                          {c.translation.fact_1_value}
+                        </div>
+                      )}
                     </TableCell>
 
                     {/* Creation Date */}
