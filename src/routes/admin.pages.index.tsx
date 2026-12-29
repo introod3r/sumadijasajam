@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { getPages, createPage, updatePageStatus, updatePageCategory, PageWithTranslation } from "@/lib/api/pages";
+import { getPages, createPage, updatePageStatus, updatePageCategory, getPagePublicUrl, PageWithTranslation } from "@/lib/api/pages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -116,17 +116,7 @@ const DEFAULT_EXHIBITOR_SLUGS = [
 
 const DEFAULT_CATEGORIES = ["O sajmu", "Izlagači", "Posetioci", "Prostor i Usluge", "Dokumenti"];
 
-export function getPagePublicUrl(slug: string): string {
-  if (DEFAULT_EXHIBITOR_SLUGS.includes(slug)) {
-    return `/izlagaci/${slug}`;
-  }
-  if (slug === "prostor-zakup") return "/prostor/zakup";
-  if (slug === "posetioci-faq") return "/posetioci/faq";
-  if (slug === "posetioci-lokacija") return "/posetioci/lokacija";
-  if (slug === "posetioci-akreditacija") return "/posetioci/akreditacija";
-  if (slug === "izlagaci-prijava") return "/izlagaci/prijava";
-  return `/${slug}`;
-}
+export { getPagePublicUrl };
 
 function getPageCategory(page: PageWithTranslation): string {
   const metaCategory = page.translation?.seo_metadata?.category;
@@ -208,29 +198,49 @@ function AdminPages() {
     setNewPageData((prev) => ({ ...prev, title, slug }));
   };
 
-  const handleCreatePage = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const createNewPage = async (openInVisualBuilder: boolean) => {
     if (!newPageData.title || !newPageData.slug) {
       toast.error("Unesite naslov i slug");
       return;
     }
-    
+
     const { data, error } = await createPage(
-      newPageData.slug, 
-      newPageData.title, 
+      newPageData.slug,
+      newPageData.title,
       newPageData.category === "Nekategorisano" ? "" : newPageData.category
     );
-    
-    if (error) {
-      toast.error("Greška pri kreiranju stranice: " + error.message);
-    } else {
-      toast.success("Stranica uspešno kreirana!", {
-        description: `Kategorija: ${newPageData.category || "Nekategorisano"}`,
-      });
-      setIsDialogOpen(false);
-      setNewPageData({ title: "", slug: "", category: "Izlagači" });
-      fetchPages();
+
+    if (error || !data) {
+      toast.error("Greška pri kreiranju stranice: " + (error?.message || "Nepoznata greška"));
+      return;
     }
+
+    const builderUrl = `/builder/${data.id}`;
+    if (openInVisualBuilder && typeof window !== "undefined") {
+      window.open(builderUrl, "_blank", "noopener,noreferrer");
+    }
+
+    toast.success("Stranica uspešno kreirana!", {
+      description: openInVisualBuilder
+        ? "Visual Builder je otvoren u novom tabu."
+        : `Kategorija: ${newPageData.category || "Nekategorisano"}`,
+      action: {
+        label: "Otvori u Builderu",
+        onClick: () => {
+          if (typeof window !== "undefined") {
+            window.open(builderUrl, "_blank", "noopener,noreferrer");
+          }
+        },
+      },
+    });
+    setIsDialogOpen(false);
+    setNewPageData({ title: "", slug: "", category: "Izlagači" });
+    fetchPages();
+  };
+
+  const handleCreatePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await createNewPage(false);
   };
 
   const handleCreateCategory = (e: React.FormEvent) => {
@@ -397,13 +407,18 @@ function AdminPages() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link to="/admin/pages/builder-demo">
-            <Button variant="outline" className="gap-2 border-primary/40 text-primary hover:bg-primary/10 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            asChild
+            variant="outline"
+            className="gap-2 border-primary/40 text-primary hover:bg-primary/10 shadow-sm"
+          >
+            <a href="/builder/demo" target="_blank" rel="noopener noreferrer">
               <Wand2 className="h-4 w-4 text-accent" />
-              <span>Visual Builder (Elementor Demo)</span>
-            </Button>
-          </Link>
+              <span>Visual Builder (Demo)</span>
+              <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </Button>
 
           <Button 
             variant="outline" 
@@ -484,11 +499,21 @@ function AdminPages() {
                   </p>
                 </div>
 
-                <DialogFooter className="pt-2">
+                <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row gap-2">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Odustani
                   </Button>
-                  <Button type="submit">Kreiraj Stranicu</Button>
+                  <Button type="submit" variant="secondary">
+                    Samo kreiraj
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => createNewPage(true)}
+                    className="gap-1.5"
+                  >
+                    <Wand2 className="h-4 w-4 text-accent" />
+                    Kreiraj i uredi u Builderu
+                  </Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -595,16 +620,16 @@ function AdminPages() {
       </div>
 
       {/* Pages Table */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border bg-card shadow-sm overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="w-[300px]">Naslov</TableHead>
-              <TableHead>Kategorija / Folder</TableHead>
-              <TableHead>Putanja (Slug)</TableHead>
-              <TableHead>Datum kreiranja</TableHead>
-              <TableHead className="min-w-[180px]">Status (Prevod)</TableHead>
-              <TableHead className="text-right w-[100px]">Akcije</TableHead>
+              <TableHead className="min-w-[200px] max-w-[280px]">Naslov</TableHead>
+              <TableHead>Kategorija</TableHead>
+              <TableHead className="hidden md:table-cell">Putanja</TableHead>
+              <TableHead className="hidden xl:table-cell">Datum</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Akcije</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -658,14 +683,26 @@ function AdminPages() {
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <Link 
-                            to="/admin/pages/$id" 
-                            params={{ id: page.id }}
-                            className="font-medium hover:text-accent hover:underline transition-colors truncate block"
-                          >
-                            {page.translation?.title || "Bez naslova"}
-                          </Link>
-                          <div className="text-[11px] text-muted-foreground sm:hidden">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <a
+                              href={`/builder/${page.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium hover:text-accent hover:underline transition-colors truncate block max-w-[230px]"
+                              title="Otvori u Visual Builderu (novi tab)"
+                            >
+                              {page.translation?.title || "Bez naslova"}
+                            </a>
+                            {page.translation?.seo_metadata?.editor === "visual" && (
+                              <Badge
+                                variant="secondary"
+                                className="text-[9px] px-1.5 py-0 h-4 shrink-0 bg-accent/15 text-accent border border-accent/30"
+                              >
+                                Builder
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground md:hidden">
                             /{page.slug}
                           </div>
                         </div>
@@ -722,15 +759,18 @@ function AdminPages() {
                     </TableCell>
 
                     {/* Slug */}
-                    <TableCell>
-                      <div className="flex items-center text-xs text-muted-foreground font-mono bg-muted/50 w-fit px-2 py-1 rounded border border-border/40">
-                        <Globe className="h-3 w-3 mr-1.5 opacity-70" />
-                        /{page.slug}
+                    <TableCell className="hidden md:table-cell">
+                      <div
+                        className="flex items-center text-xs text-muted-foreground bg-muted/50 w-fit max-w-[150px] px-2 py-1 rounded border border-border/40"
+                        title={`/${page.slug}`}
+                      >
+                        <Globe className="h-3 w-3 mr-1 opacity-70 shrink-0" />
+                        <span className="truncate">/{page.slug}</span>
                       </div>
                     </TableCell>
 
                     {/* Date */}
-                    <TableCell className="text-muted-foreground text-xs">
+                    <TableCell className="hidden xl:table-cell text-muted-foreground text-xs whitespace-nowrap">
                       {new Date(page.created_at).toLocaleDateString("sr-RS")}
                     </TableCell>
 
@@ -786,28 +826,45 @@ function AdminPages() {
                     {/* Actions */}
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          asChild 
-                          className="h-8 px-2 text-xs text-muted-foreground hover:text-accent gap-1"
-                          title="Otvori javnu stranicu na sajtu"
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          className="h-8 px-2.5 text-xs font-semibold text-primary border-primary/30 hover:bg-primary/10 gap-1"
+                          title="Otvori u Visual Builderu u novom tabu"
                         >
-                          <a href={getPagePublicUrl(page.slug)} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Pogledaj</span>
+                          <a href={`/builder/${page.id}`} target="_blank" rel="noopener noreferrer">
+                            <Wand2 className="h-3.5 w-3.5 text-accent" />
+                            <span>Builder</span>
                           </a>
                         </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          asChild 
-                          className="h-8 px-2 text-xs font-semibold text-foreground hover:bg-muted gap-1"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          asChild
+                          className="h-8 px-2 text-xs font-medium text-foreground hover:bg-muted gap-1"
+                          title="Klasičan CMS editor"
                         >
                           <Link to="/admin/pages/$id" params={{ id: page.id }}>
-                            <Edit2 className="h-3.5 w-3.5 text-accent" />
-                            <span>Uredi</span>
+                            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="hidden 2xl:inline">Uredi</span>
                           </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          asChild
+                          className="h-8 w-8 text-muted-foreground hover:text-accent"
+                          title="Otvori javnu stranicu na sajtu"
+                        >
+                          <a
+                            href={getPagePublicUrl(page.slug)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Otvori javnu stranicu"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
                         </Button>
                       </div>
                     </TableCell>

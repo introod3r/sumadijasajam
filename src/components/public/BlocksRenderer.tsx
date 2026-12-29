@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnyBlockType, GalleryBlockType } from "@/lib/cms/blocks";
+import { AnyVisualBlock, isVisualBlocksArray } from "@/lib/cms/visualBlocks";
+import { VisualCanvasRenderer } from "@/components/admin/visual-builder/VisualCanvasRenderer";
 import { PageHero } from "@/components/layout/PageHero";
 import { getFullMediaUrl, getOptimizedMediaUrl } from "@/lib/api/storage";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +16,7 @@ interface GalleryImageItem {
 }
 
 interface BlocksRendererProps {
-  blocks: AnyBlockType[];
+  blocks: AnyBlockType[] | AnyVisualBlock[] | any[];
 }
 
 const INITIAL_GALLERY_BATCH = 12;
@@ -361,9 +363,27 @@ export function BlocksRenderer({ blocks }: BlocksRendererProps) {
     return null;
   }
 
+  // Render pages created or edited with the Elementor-style Visual Page Builder
+  if (isVisualBlocksArray(blocks)) {
+    return (
+      <VisualCanvasRenderer
+        blocks={blocks}
+        selectedBlockId={null}
+        onSelectBlock={() => {}}
+        onMoveBlock={() => {}}
+        onDuplicateBlock={() => {}}
+        onDeleteBlock={() => {}}
+        onAddBlockAtIndex={() => {}}
+        isLivePreview={true}
+      />
+    );
+  }
+
+  const legacyBlocks = blocks as AnyBlockType[];
+
   return (
     <div className="flex flex-col gap-6 w-full">
-      {blocks.map((block, index) => {
+      {legacyBlocks.map((block, index) => {
         switch (block.type) {
           case "hero":
             return (

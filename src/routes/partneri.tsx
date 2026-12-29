@@ -4,6 +4,7 @@ import { Section } from "@/components/layout/Section";
 import { getPartners } from "@/lib/api/partners";
 import { getPageBySlug } from "@/lib/api/pages";
 import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { isVisualBlocksArray } from "@/lib/cms/visualBlocks";
 
 export const Route = createFileRoute("/partneri")({
   loader: async () => {
@@ -48,13 +49,15 @@ function PartnersPage() {
         ]}
       />
 
-      {blocks.length > 2 && (
+      {isVisualBlocksArray(blocks) ? (
+        <BlocksRenderer blocks={blocks} />
+      ) : blocks.length > 2 ? (
         <Section tone="surface" className="border-b">
           <div className="max-w-5xl mx-auto">
             <BlocksRenderer blocks={blocks} />
           </div>
         </Section>
-      )}
+      ) : null}
       <Section className="bg-background">
         <div className="max-w-4xl mx-auto space-y-16">
           

@@ -33,7 +33,18 @@ import {
   MoreVertical,
   Download,
   Upload,
+  Settings,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +70,14 @@ type DeviceMode = "desktop" | "tablet" | "mobile";
 
 const MAX_HISTORY = 50;
 
+export interface VisualBuilderPageMeta {
+  slug: string;
+  title: string;
+  status: "DRAFT" | "REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED";
+  onChangeTitle: (title: string) => void;
+  onChangeStatus: (status: "DRAFT" | "REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED") => void;
+}
+
 interface VisualPageBuilderProps {
   initialBlocks?: AnyVisualBlock[];
   onSave?: (
@@ -67,6 +86,7 @@ interface VisualPageBuilderProps {
   pageTitle?: string;
   previewUrl?: string;
   dataSource?: "supabase" | "local" | "default";
+  pageMeta?: VisualBuilderPageMeta;
 }
 
 export function VisualPageBuilder({
@@ -75,6 +95,7 @@ export function VisualPageBuilder({
   pageTitle = "Visual Page Builder",
   previewUrl = "/test-builder",
   dataSource,
+  pageMeta,
 }: VisualPageBuilderProps) {
   const [blocks, setBlocks] = useState<AnyVisualBlock[]>(initialBlocks);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
@@ -87,6 +108,7 @@ export function VisualPageBuilder({
   const [isDirty, setIsDirty] = useState(false);
   const [copiedStyle, setCopiedStyle] = useState<Partial<VisualBlockStyle> | null>(null);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+  const [isPageSettingsOpen, setIsPageSettingsOpen] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   // History stack for Undo/Redo (capped at MAX_HISTORY)
@@ -527,7 +549,7 @@ export function VisualPageBuilder({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-neutral-900 overflow-hidden font-sans text-foreground">
+    <div className="h-screen w-full flex flex-col bg-neutral-900 overflow-hidden font-sans text-foreground">
       {/* Hidden JSON import input */}
       <input
         ref={fileInputRef}
@@ -688,6 +710,20 @@ export function VisualPageBuilder({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {pageMeta && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsPageSettingsOpen(true)}
+              className="h-8 gap-1.5 text-xs cursor-pointer"
+              title="Podešavanja stranice (naslov i status objave)"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Stranica</span>
+            </Button>
+          )}
 
           {/* More actions: Export / Import / Clear */}
           <DropdownMenu>
@@ -902,6 +938,61 @@ export function VisualPageBuilder({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Page Settings Dialog (Title & Publish Status) */}
+      {pageMeta && (
+        <Dialog open={isPageSettingsOpen} onOpenChange={setIsPageSettingsOpen}>
+          <DialogContent className="sm:max-w-[440px]">
+            <DialogHeader>
+              <DialogTitle>Podešavanja stranice</DialogTitle>
+              <DialogDescription>
+                Izmenite naslov i status objave. Izmene se primenjuju kada kliknete „Sačuvaj & Objavi”.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="vb-page-title">Naslov stranice</Label>
+                <Input
+                  id="vb-page-title"
+                  value={pageMeta.title}
+                  onChange={(e) => {
+                    pageMeta.onChangeTitle(e.target.value);
+                    setIsDirty(true);
+                  }}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="vb-page-status">Status objave</Label>
+                <select
+                  id="vb-page-status"
+                  value={pageMeta.status}
+                  onChange={(e) => {
+                    pageMeta.onChangeStatus(
+                      e.target.value as VisualBuilderPageMeta["status"]
+                    );
+                    setIsDirty(true);
+                  }}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="DRAFT">Nacrt (Draft)</option>
+                  <option value="REVIEW">Na pregledu</option>
+                  <option value="APPROVED">Odobreno</option>
+                  <option value="PUBLISHED">Objavljeno (Javno)</option>
+                  <option value="ARCHIVED">Arhivirano</option>
+                </select>
+              </div>
+              <div className="rounded-md bg-muted/50 border px-3 py-2 text-xs text-muted-foreground">
+                Javni URL: <span className="font-mono text-foreground">{previewUrl}</span>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" onClick={() => setIsPageSettingsOpen(false)}>
+                Gotovo
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

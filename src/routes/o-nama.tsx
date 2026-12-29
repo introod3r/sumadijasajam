@@ -10,6 +10,7 @@ import { departments } from "@/data/management";
 
 import { getPageBySlug } from "@/lib/api/pages";
 import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { isVisualBlocksArray } from "@/lib/cms/visualBlocks";
 
 const TITLE = "O nama — Šumadija sajam Kragujevac";
 const DESC =
@@ -58,21 +59,26 @@ function Page() {
   const pageTitle = translation?.title || "Sajamski i kongresni centar centralne Srbije";
   const pageDesc = translation?.seo_metadata?.description || DESC;
   const customBlocks = translation?.blocks || [];
+  const hasVisualBlocks = isVisualBlocksArray(customBlocks);
 
-  // If custom blocks are defined beyond basic hero/richText, render them
-  const hasCustomBlocks = customBlocks.length > 2;
+  // If custom blocks are defined beyond basic hero/richText, or edited with Visual Builder, render them
+  const hasCustomBlocks = hasVisualBlocks || customBlocks.length > 2;
 
   return (
     <>
-      <PageHero
-        label="O nama"
-        title={pageTitle}
-        description={pageDesc}
-        image={venueExterior}
-        crumbs={[{ label: "Početna", to: "/" }, { label: "O nama" }]}
-      />
+      {!hasVisualBlocks && (
+        <PageHero
+          label="O nama"
+          title={pageTitle}
+          description={pageDesc}
+          image={venueExterior}
+          crumbs={[{ label: "Početna", to: "/" }, { label: "O nama" }]}
+        />
+      )}
 
-      {hasCustomBlocks ? (
+      {hasVisualBlocks ? (
+        <BlocksRenderer blocks={customBlocks} />
+      ) : hasCustomBlocks ? (
         <Section>
           <BlocksRenderer blocks={customBlocks} />
         </Section>

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as GalerijaRouteImport } from './routes/galerija'
 import { Route as JavnaDokumentacijaRouteImport } from './routes/javna-dokumentacija'
@@ -31,6 +32,7 @@ import { Route as AdminPromoMaterialsRouteImport } from './routes/admin.promo-ma
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminThemeRouteImport } from './routes/admin.theme'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as BuilderIdRouteImport } from './routes/builder.$id'
 import { Route as DogadjajiIndexRouteImport } from './routes/dogadjaji.index'
 import { Route as DogadjajiSlugRouteImport } from './routes/dogadjaji.$slug'
 import { Route as DogadjajiArhivaRouteImport } from './routes/dogadjaji.arhiva'
@@ -69,6 +71,11 @@ import { Route as IzlagaciDashboardIdRouteImport } from './routes/izlagaci.dashb
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -175,6 +182,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
   getParentRoute: () => AdminRoute,
+} as any)
+const BuilderIdRoute = BuilderIdRouteImport.update({
+  id: '/builder/$id',
+  path: '/builder/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DogadjajiIndexRoute = DogadjajiIndexRouteImport.update({
   id: '/dogadjaji/',
@@ -349,6 +361,7 @@ const IzlagaciDashboardIdRoute = IzlagaciDashboardIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/admin': typeof AdminRouteWithChildren
   '/galerija': typeof GalerijaRoute
   '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
@@ -369,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/theme': typeof AdminThemeRoute
   '/admin/users': typeof AdminUsersRouteWithChildren
+  '/builder/$id': typeof BuilderIdRoute
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
@@ -407,6 +421,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/galerija': typeof GalerijaRoute
   '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
   '/kontakt': typeof KontaktRoute
@@ -425,6 +440,7 @@ export interface FileRoutesByTo {
   '/admin/promo-materials': typeof AdminPromoMaterialsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/theme': typeof AdminThemeRoute
+  '/builder/$id': typeof BuilderIdRoute
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
@@ -464,6 +480,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/admin': typeof AdminRouteWithChildren
   '/galerija': typeof GalerijaRoute
   '/javna-dokumentacija': typeof JavnaDokumentacijaRoute
@@ -484,6 +501,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/theme': typeof AdminThemeRoute
   '/admin/users': typeof AdminUsersRouteWithChildren
+  '/builder/$id': typeof BuilderIdRoute
   '/dogadjaji/$slug': typeof DogadjajiSlugRoute
   '/dogadjaji/arhiva': typeof DogadjajiArhivaRoute
   '/dogadjaji/kalendar': typeof DogadjajiKalendarRoute
@@ -524,6 +542,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/admin'
     | '/galerija'
     | '/javna-dokumentacija'
@@ -544,6 +563,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/theme'
     | '/admin/users'
+    | '/builder/$id'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
@@ -582,6 +602,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/galerija'
     | '/javna-dokumentacija'
     | '/kontakt'
@@ -600,6 +621,7 @@ export interface FileRouteTypes {
     | '/admin/promo-materials'
     | '/admin/settings'
     | '/admin/theme'
+    | '/builder/$id'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
@@ -638,6 +660,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$slug'
     | '/admin'
     | '/galerija'
     | '/javna-dokumentacija'
@@ -658,6 +681,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/theme'
     | '/admin/users'
+    | '/builder/$id'
     | '/dogadjaji/$slug'
     | '/dogadjaji/arhiva'
     | '/dogadjaji/kalendar'
@@ -697,6 +721,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SlugRoute: typeof SlugRoute
   AdminRoute: typeof AdminRouteWithChildren
   GalerijaRoute: typeof GalerijaRoute
   JavnaDokumentacijaRoute: typeof JavnaDokumentacijaRoute
@@ -708,6 +733,7 @@ export interface RootRouteChildren {
   SetupAdminRoute: typeof SetupAdminRoute
   TestBuilderRoute: typeof TestBuilderRoute
   UslugeRoute: typeof UslugeRoute
+  BuilderIdRoute: typeof BuilderIdRoute
   DogadjajiSlugRoute: typeof DogadjajiSlugRoute
   DogadjajiArhivaRoute: typeof DogadjajiArhivaRoute
   DogadjajiKalendarRoute: typeof DogadjajiKalendarRoute
@@ -734,6 +760,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -882,6 +915,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/builder/$id': {
+      id: '/builder/$id'
+      path: '/builder/$id'
+      fullPath: '/builder/$id'
+      preLoaderRoute: typeof BuilderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dogadjaji/': {
       id: '/dogadjaji/'
@@ -1198,6 +1238,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SlugRoute: SlugRoute,
   AdminRoute: AdminRouteWithChildren,
   GalerijaRoute: GalerijaRoute,
   JavnaDokumentacijaRoute: JavnaDokumentacijaRoute,
@@ -1209,6 +1250,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupAdminRoute: SetupAdminRoute,
   TestBuilderRoute: TestBuilderRoute,
   UslugeRoute: UslugeRoute,
+  BuilderIdRoute: BuilderIdRoute,
   DogadjajiSlugRoute: DogadjajiSlugRoute,
   DogadjajiArhivaRoute: DogadjajiArhivaRoute,
   DogadjajiKalendarRoute: DogadjajiKalendarRoute,

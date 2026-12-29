@@ -24,6 +24,29 @@ export type PageWithTranslation = CmsPage & {
   translation: CmsPageTranslation | null;
 };
 
+export const EXHIBITOR_PAGE_SLUGS = [
+  "uredjenje",
+  "oprema",
+  "prikljucci",
+  "av-oprema",
+  "bezbednost",
+  "parking",
+  "logistika",
+  "reklame",
+  "ocenjivanje",
+  "promo-materijali",
+];
+
+export function getPagePublicUrl(slug: string): string {
+  if (EXHIBITOR_PAGE_SLUGS.includes(slug)) return `/izlagaci/${slug}`;
+  if (slug === "prostor-zakup") return "/prostor/zakup";
+  if (slug === "posetioci-faq") return "/posetioci/faq";
+  if (slug === "posetioci-lokacija") return "/posetioci/lokacija";
+  if (slug === "posetioci-akreditacija") return "/posetioci/akreditacija";
+  if (slug === "izlagaci-prijava") return "/izlagaci/prijava";
+  return `/${slug}`;
+}
+
 // Fetch all pages (metadata only — omits heavy blocks JSONB for fast CMS list loads)
 export async function getPages(languageCode: string = "sr-Latn"): Promise<PageWithTranslation[]> {
   const { data, error } = await supabase

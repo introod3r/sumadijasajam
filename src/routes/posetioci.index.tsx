@@ -10,6 +10,7 @@ import { site } from "@/data/site";
 import { sortByDate } from "@/lib/format";
 import { getPageBySlug } from "@/lib/api/pages";
 import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { isVisualBlocksArray } from "@/lib/cms/visualBlocks";
 import venueExterior from "@/assets/hero-venue.jpg";
 
 const TITLE = "Informacije za posetioce — Šumadija sajam Kragujevac";
@@ -86,13 +87,15 @@ function Page() {
         }
       />
 
-      {blocks.length > 2 && (
+      {isVisualBlocksArray(blocks) ? (
+        <BlocksRenderer blocks={blocks} />
+      ) : blocks.length > 2 ? (
         <Section tone="surface" className="border-b">
           <div className="max-w-5xl mx-auto">
             <BlocksRenderer blocks={blocks} />
           </div>
         </Section>
-      )}
+      ) : null}
 
       <Section>
         <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">

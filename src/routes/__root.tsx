@@ -154,6 +154,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isStandaloneBuilder = pathname === "/builder" || pathname.startsWith("/builder/");
+  const hideSiteChrome = isAdminRoute || isStandaloneBuilder;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -161,14 +163,14 @@ function RootComponent() {
         <LanguageProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <div className="flex min-h-screen flex-col">
-            {!isAdminRoute && <AdminBar />}
-            {!isAdminRoute && <Header />}
+            {!hideSiteChrome && <AdminBar />}
+            {!hideSiteChrome && <Header />}
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
               <Outlet />
             </main>
-            {!isAdminRoute && <Footer />}
+            {!hideSiteChrome && <Footer />}
           </div>
-          {!isAdminRoute && <ScrollToTop />}
+          {!hideSiteChrome && <ScrollToTop />}
           <Toaster position="top-right" />
         </LanguageProvider>
       </ThemeProvider>

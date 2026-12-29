@@ -938,3 +938,100 @@ export const BUILDER_TEMPLATES: Array<{
 ];
 
 export const SAMPLE_BUILDER_PAGE: AnyVisualBlock[] = BUILDER_TEMPLATES[0].build();
+
+/**
+ * Checks whether an unknown block object belongs to the Visual Page Builder schema
+ * (as opposed to legacy CMS blocks from `src/lib/cms/blocks.ts`).
+ */
+export function isVisualBlock(item: unknown): item is AnyVisualBlock {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Record<string, unknown>;
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.type === "string" &&
+    candidate.style !== null &&
+    typeof candidate.style === "object"
+  );
+}
+
+export function isVisualBlocksArray(blocks: unknown): blocks is AnyVisualBlock[] {
+  return Array.isArray(blocks) && blocks.length > 0 && blocks.every(isVisualBlock);
+}
+
+/**
+ * Converts existing legacy CMS blocks (`hero`, `richText`, `image`, `gallery`)
+ * into editable Visual Builder blocks so opening an existing page preserves its content.
+ */
+export function legacyBlocksToVisualBlocks(
+  legacyBlocks: unknown,
+  pageTitle?: string,
+  pageDescription?: string
+): AnyVisualBlock[] {
+  if (isVisualBlocksArray(legacyBlocks)) {
+    return legacyBlocks;
+  }
+
+  const converted: AnyVisualBlock[] = [];
+  const rawList = Array.isArray(legacyBlocks) ? legacyBlocks : [];
+
+  for (const raw of rawList) {
+    if (!raw || typeof raw !== "object") continue;
+    const b = raw as Record<string, any>;
+
+    if (b.type === "hero") {
+      const hero = createDefaultVisualBlock("hero") as HeroVisualBlock;
+      hero.title = String(b.title || pageTitle || hero.title);
+      hero.subtitle = String(b.subtitle || pageDescription || "");
+      hero.badge = "";
+      if (b.image_url) hero.bgImageUrl = String(b.image_url);
+      hero.primaryButtonText = b.cta_label ? String(b.cta_label) : "";
+      hero.primaryButtonUrl = b.cta_url ? String(b.cta_url) : "";
+      hero.secondaryButtonText = "";
+      hero.secondaryButtonUrl = "";
+      converted.push(hero);
+    } else if (b.type === "richText") {
+      const rt = createDefaultVisualBlock("richText") as RichTextVisualBlock;
+      const content = String(b.content || "");
+      rt.content = content.includes("<")
+        ? content
+        : content
+            .split("\n")
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .map((p) => `<p>${p}</p>`)
+            .join("");
+      converted.push(rt);
+    } else if (b.type === "image" && b.image_url) {
+      const img = createDefaultVisualBlock("image") as ImageVisualBlock;
+      img.imageUrl = String(b.image_url);
+      img.alt = String(b.alt_text || pageTitle || "Slika");
+      if (b.caption) img.caption = String(b.caption);
+      converted.push(img);
+    } else if (b.type === "gallery" && Array.isArray(b.images) && b.images.length > 0) {
+      const gal = createDefaultVisualBlock("gallery") as GalleryVisualBlock;
+      gal.title = String(b.title || "Galerija");
+      gal.columns = b.columns === 2 || b.columns === 3 || b.columns === 4 ? b.columns : 3;
+      gal.images = b.images.map((item: any, idx: number) => ({
+        id: `gimg-${Date.now()}-${idx}`,
+        url: String(item?.url || ""),
+        caption: item?.caption ? String(item.caption) : undefined,
+      }));
+      converted.push(gal);
+    }
+  }
+
+  // If page has no blocks yet, start with a clean Hero carrying the page title & description
+  if (converted.length === 0 && pageTitle) {
+    const hero = createDefaultVisualBlock("hero") as HeroVisualBlock;
+    hero.badge = "Šumadija sajam";
+    hero.title = pageTitle;
+    hero.subtitle = pageDescription || "";
+    hero.primaryButtonText = "";
+    hero.primaryButtonUrl = "";
+    hero.secondaryButtonText = "";
+    hero.secondaryButtonUrl = "";
+    converted.push(hero);
+  }
+
+  return converted;
+}

@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { getPageById, getPageBySlug, updatePageTranslation, PageWithTranslation } from "@/lib/api/pages";
+import { getPageById, getPageBySlug, getPagePublicUrl, updatePageTranslation, PageWithTranslation } from "@/lib/api/pages";
 import { PageBuilder } from "@/components/admin/blocks/PageBuilder";
 import { AnyBlockType } from "@/lib/cms/blocks";
+import { isVisualBlocksArray } from "@/lib/cms/visualBlocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Layout, Globe, FileText, CheckCircle2, Eye, ExternalLink, History } from "lucide-react";
+import { ArrowLeft, Save, Layout, Globe, FileText, CheckCircle2, Eye, ExternalLink, History, Wand2 } from "lucide-react";
 import { PageLivePreviewModal } from "@/components/admin/PageLivePreviewModal";
 import { RevisionHistoryModal } from "@/components/admin/revisions/RevisionHistoryModal";
 import { AiContentAssistant } from "@/components/admin/ai/AiContentAssistant";
@@ -59,7 +60,8 @@ function AdminPageEditor() {
   const [title, setTitle] = useState(page.translation?.title || "");
   const [status, setStatus] = useState<string>(page.translation?.status || "DRAFT");
   const [category, setCategory] = useState<string>(page.translation?.seo_metadata?.category || "");
-  const [blocks, setBlocks] = useState<AnyBlockType[]>(page.translation?.blocks || []);
+  const [blocks, setBlocks] = useState<any[]>(page.translation?.blocks || []);
+  const usesVisualBuilder = isVisualBlocksArray(blocks);
   
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -148,14 +150,14 @@ function AdminPageEditor() {
               <span className="truncate max-w-[140px]" title={page.id}>ID: {page.id}</span>
               <span>•</span>
               <a
-                href={page.slug.startsWith("izlagaci") || page.slug === "uredjenje" || page.slug === "oprema" ? `/izlagaci/${page.slug}` : `/${page.slug}`}
+                href={getPagePublicUrl(page.slug)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-accent hover:underline inline-flex items-center gap-1 font-semibold"
                 title="Pogledaj ovu stranicu na javnom sajtu"
               >
                 <Globe className="h-3 w-3" />
-                /{page.slug}
+                {getPagePublicUrl(page.slug)}
                 <ExternalLink className="h-3 w-3 opacity-70" />
               </a>
             </div>
@@ -187,6 +189,18 @@ function AdminPageEditor() {
           <Button
             variant="outline"
             size="sm"
+            asChild
+            className="gap-1.5 text-xs h-8 border-primary/40 text-primary hover:bg-primary/10"
+          >
+            <a href={`/builder/${page.id}`} target="_blank" rel="noopener noreferrer">
+              <Wand2 className="h-3.5 w-3.5 text-accent" />
+              <span className="hidden sm:inline">Visual Builder</span>
+              <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setIsPreviewOpen(true)}
             className="gap-2 text-xs h-8"
           >
@@ -211,7 +225,26 @@ function AdminPageEditor() {
               <Layout className="h-5 w-5 text-primary" />
               Page Builder
             </h2>
-            <PageBuilder blocks={blocks} onChange={setBlocks} />
+            {usesVisualBuilder ? (
+              <div className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-8 text-center space-y-3">
+                <Wand2 className="h-8 w-8 text-accent mx-auto" />
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold">Ova stranica koristi Visual Builder</h3>
+                  <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                    Sadržaj stranice ({blocks.length} sekcija) kreiran je u novom Elementor Visual Builderu. Otvorite je u novom tabu da biste uređivali blokove i izgled bez gubitka stila.
+                  </p>
+                </div>
+                <Button asChild className="gap-2 mt-2">
+                  <a href={`/builder/${page.id}`} target="_blank" rel="noopener noreferrer">
+                    <Wand2 className="h-4 w-4 text-accent" />
+                    Otvori u Visual Builderu (novi tab)
+                    <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                  </a>
+                </Button>
+              </div>
+            ) : (
+              <PageBuilder blocks={blocks as AnyBlockType[]} onChange={setBlocks} />
+            )}
           </Card>
         </div>
 

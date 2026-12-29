@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { site } from "@/data/site";
 import { getPageBySlug } from "@/lib/api/pages";
 import { BlocksRenderer } from "@/components/public/BlocksRenderer";
+import { isVisualBlocksArray } from "@/lib/cms/visualBlocks";
 import { submitContactInquiry } from "@/lib/api/inquiries";
 import venueExterior from "@/assets/hero-venue.jpg";
 
@@ -133,13 +134,15 @@ function Page() {
         crumbs={[{ label: "Početna", to: "/" }, { label: "Kontakt" }]}
       />
 
-      {blocks.length > 0 && (
+      {isVisualBlocksArray(blocks) ? (
+        <BlocksRenderer blocks={blocks} />
+      ) : blocks.length > 0 ? (
         <Section tone="surface" className="border-b">
           <div className="max-w-4xl mx-auto">
             <BlocksRenderer blocks={blocks} />
           </div>
         </Section>
-      )}
+      ) : null}
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
