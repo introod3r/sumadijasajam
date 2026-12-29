@@ -135,24 +135,24 @@ function StandaloneVisualBuilderRoute() {
 
   if (!isLoaded) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-background gap-3">
-        <Loader2 className="h-7 w-7 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground">Učitavanje Visual Page Buildera...</p>
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#1f2124] text-[#eceef1] gap-3">
+        <Loader2 className="h-7 w-7 animate-spin text-[#e4761b]" />
+        <p className="text-sm text-[#9ca3af]">Učitavanje Visual Page Buildera...</p>
       </div>
     );
   }
 
   if (!isDemo && (notFoundError || !page)) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-background gap-4 p-6 text-center">
-        <AlertCircle className="h-10 w-10 text-destructive" />
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#1f2124] text-[#eceef1] gap-4 p-6 text-center">
+        <AlertCircle className="h-10 w-10 text-red-400" />
         <div className="space-y-1">
           <h1 className="text-xl font-display font-bold">Stranica nije pronađena</h1>
-          <p className="text-sm text-muted-foreground max-w-md">
-            Stranica sa oznakom <span className="font-mono">{id}</span> ne postoji u bazi ili je obrisana.
+          <p className="text-sm text-[#9ca3af] max-w-md">
+            Stranica sa oznakom <span className="font-mono text-[#eceef1]">{id}</span> ne postoji u bazi ili je obrisana.
           </p>
         </div>
-        <Button asChild variant="outline" className="gap-2">
+        <Button asChild variant="outline" className="gap-2 border-[#3a3f47] text-[#eceef1] hover:bg-[#2c3036]">
           <Link to="/admin/pages">
             <ArrowLeft className="h-4 w-4" />
             Nazad na listu stranica

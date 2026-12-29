@@ -148,6 +148,107 @@
   --sidebar-ring: #2a7a5c;
 }
 
+/*
+ * Elementor Pro-inspired Dark Mode for standalone Visual Page Builder (/builder/*).
+ * Scoped via `.vb-dark` on <html> so Radix portals (menus, selects, dialogs, MediaPicker)
+ * automatically match the dark chrome, while `.vb-canvas-light` keeps the live preview
+ * canvas faithful to the public site's light theme (WYSIWYG).
+ */
+.vb-dark {
+  color-scheme: dark;
+  --background: #1f2124;
+  --surface: #181a1d;
+  --surface-2: #2b2e33;
+  --foreground: #eceef1;
+  --card: #26292e;
+  --card-foreground: #eceef1;
+  --popover: #23262b;
+  --popover-foreground: #eceef1;
+  --primary: #1f7a57;
+  --primary-foreground: #ffffff;
+  --primary-soft: #269168;
+  --primary-line: rgba(255, 255, 255, 0.14);
+  --secondary: #2c3036;
+  --secondary-foreground: #eceef1;
+  --muted: #292c31;
+  --muted-foreground: #9ca3af;
+  --accent: #e4761b;
+  --accent-foreground: #ffffff;
+  --gold: #d4b259;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #33373e;
+  --border-strong: #464b54;
+  --input: #363a42;
+  --ring: #e4761b;
+  --sidebar: #1f2124;
+  --sidebar-foreground: #eceef1;
+  --sidebar-primary: #1f7a57;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2c3036;
+  --sidebar-accent-foreground: #eceef1;
+  --sidebar-border: #33373e;
+  --sidebar-ring: #e4761b;
+}
+
+.vb-dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.vb-dark ::-webkit-scrollbar-track {
+  background: #181a1d;
+}
+.vb-dark ::-webkit-scrollbar-thumb {
+  background: #3a3f47;
+  border-radius: 9999px;
+}
+.vb-dark ::-webkit-scrollbar-thumb:hover {
+  background: #4e545e;
+}
+
+.vb-canvas-light {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f8faf9;
+  --surface-2: #f0f4f2;
+  --foreground: #1c2b24;
+  --card: #ffffff;
+  --card-foreground: #1c2b24;
+  --popover: #ffffff;
+  --popover-foreground: #1c2b24;
+  --primary: #0c2a1e;
+  --primary-foreground: #f8faf9;
+  --primary-soft: #14503a;
+  --primary-line: rgba(255, 255, 255, 0.16);
+  --secondary: #f0f4f2;
+  --secondary-foreground: #0c2a1e;
+  --muted: #f1f5f3;
+  --muted-foreground: #60726a;
+  --accent: #e4761b;
+  --accent-foreground: #ffffff;
+  --gold: #c9a84c;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8e5;
+  --border-strong: #c2cec8;
+  --input: #dce3e0;
+  --ring: #14503a;
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+.vb-canvas-backdrop-dark {
+  background-color: #131518;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.vb-canvas-backdrop-light {
+  background-color: #e5e7eb;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

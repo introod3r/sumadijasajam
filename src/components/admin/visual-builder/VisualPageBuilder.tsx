@@ -34,6 +34,8 @@ import {
   Download,
   Upload,
   Settings,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,6 +112,7 @@ export function VisualPageBuilder({
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isPageSettingsOpen, setIsPageSettingsOpen] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   // History stack for Undo/Redo (capped at MAX_HISTORY)
   const [history, setHistory] = useState<AnyVisualBlock[][]>([initialBlocks]);
@@ -128,6 +131,43 @@ export function VisualPageBuilder({
     historyRef.current = history;
     historyIndexRef.current = historyIndex;
   }, [history, historyIndex]);
+
+  // Restore saved builder theme preference (default: Elementor-style dark mode)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem("visual_builder_theme");
+      if (saved === "light") setIsDarkMode(false);
+      else setIsDarkMode(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Apply `.vb-dark` on <html> while mounted so Radix portals match builder chrome cleanly
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    if (isDarkMode) root.classList.add("vb-dark");
+    else root.classList.remove("vb-dark");
+    return () => {
+      root.classList.remove("vb-dark");
+    };
+  }, [isDarkMode]);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("visual_builder_theme", next ? "dark" : "light");
+        } catch {
+          // ignore storage errors
+        }
+      }
+      return next;
+    });
+  };
 
   // Open navigator by default on wide desktop viewports (client-side only to avoid hydration mismatch)
   useEffect(() => {
@@ -549,7 +589,11 @@ export function VisualPageBuilder({
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-neutral-900 overflow-hidden font-sans text-foreground">
+    <div
+      className={`h-screen w-full flex flex-col overflow-hidden font-sans text-foreground bg-background ${
+        isDarkMode ? "vb-dark" : ""
+      }`}
+    >
       {/* Hidden JSON import input */}
       <input
         ref={fileInputRef}
@@ -575,7 +619,11 @@ export function VisualPageBuilder({
             href={previewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden lg:flex items-center gap-1 text-xs text-primary hover:underline border border-primary/30 rounded px-2.5 py-1.5 transition-colors bg-primary/5 font-semibold shrink-0"
+            className={`hidden lg:flex items-center gap-1 text-xs hover:underline border rounded px-2.5 py-1.5 transition-colors font-semibold shrink-0 ${
+              isDarkMode
+                ? "text-emerald-400 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20"
+                : "text-primary border-primary/30 bg-primary/5"
+            }`}
           >
             <span>Javni prikaz</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -600,7 +648,11 @@ export function VisualPageBuilder({
               {pageTitle}
             </h2>
             {isDirty ? (
-              <span className="hidden xl:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
+              <span
+                className={`hidden xl:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 shrink-0 ${
+                  isDarkMode ? "text-amber-300" : "text-amber-700"
+                }`}
+              >
                 Nesačuvano
               </span>
             ) : lastSavedAt ? (
@@ -608,7 +660,11 @@ export function VisualPageBuilder({
                 Sačuvano {lastSavedAt}
               </span>
             ) : dataSource === "supabase" ? (
-              <span className="hidden xl:inline-block text-[10px] text-emerald-700 dark:text-emerald-400 shrink-0">
+              <span
+                className={`hidden xl:inline-block text-[10px] font-semibold shrink-0 ${
+                  isDarkMode ? "text-emerald-400" : "text-emerald-700"
+                }`}
+              >
                 DB
               </span>
             ) : null}
@@ -771,8 +827,24 @@ export function VisualPageBuilder({
           </DropdownMenu>
         </div>
 
-        {/* Right: Navigator, Preview & Save */}
+        {/* Right: Theme, Navigator, Preview & Save */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={toggleDarkMode}
+            className="h-8 w-8 p-0 cursor-pointer"
+            title={isDarkMode ? "Prebaci na svetli režim" : "Prebaci na tamni režim"}
+            aria-label={isDarkMode ? "Prebaci na svetli režim" : "Prebaci na tamni režim"}
+          >
+            {isDarkMode ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </Button>
+
           <Button
             type="button"
             variant={isNavigatorOpen && !isLivePreview ? "secondary" : "outline"}
@@ -833,7 +905,9 @@ export function VisualPageBuilder({
                 onClick={() => setActiveSidebarTab("elements")}
                 className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
                   activeSidebarTab === "elements"
-                    ? "border-primary text-primary bg-primary/5"
+                    ? isDarkMode
+                      ? "border-accent text-accent bg-accent/10"
+                      : "border-primary text-primary bg-primary/5"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -845,13 +919,19 @@ export function VisualPageBuilder({
                 onClick={() => setActiveSidebarTab("inspector")}
                 className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
                   activeSidebarTab === "inspector"
-                    ? "border-primary text-primary bg-primary/5"
+                    ? isDarkMode
+                      ? "border-accent text-accent bg-accent/10"
+                      : "border-primary text-primary bg-primary/5"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Layers className="h-4 w-4" />
                 <span>Podešavanja</span>
-                {selectedBlock && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                {selectedBlock && (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${isDarkMode ? "bg-accent" : "bg-primary"}`}
+                  />
+                )}
               </button>
             </div>
 
@@ -875,10 +955,14 @@ export function VisualPageBuilder({
           </aside>
         )}
 
-        {/* Center: Live Interactive Canvas */}
-        <main className="flex-1 overflow-y-auto w-full h-full p-2 sm:p-6 flex flex-col items-center justify-start bg-neutral-800/80">
+        {/* Center: Live Interactive Canvas (stays WYSIWYG light theme like Elementor) */}
+        <main
+          className={`flex-1 overflow-y-auto w-full h-full p-2 sm:p-6 flex flex-col items-center justify-start ${
+            isDarkMode ? "vb-canvas-backdrop-dark" : "vb-canvas-backdrop-light"
+          }`}
+        >
           <div
-            className="bg-background shadow-2xl transition-all duration-300 rounded-xl overflow-visible border my-0 mb-32 min-h-screen"
+            className="vb-canvas-light shadow-2xl transition-all duration-300 rounded-xl overflow-visible border border-black/10 my-0 mb-32 min-h-screen"
             style={{
               width: getCanvasWidth(),
               maxWidth: "100%",
