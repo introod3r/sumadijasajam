@@ -9,6 +9,21 @@ export interface MediaFile {
   type: string;
   isFolder?: boolean;
   created_at: string;
+  variantCount?: number;
+}
+
+export interface MediaListMeta {
+  flattened: boolean;
+  hiddenVariantsCount: number;
+  advmoFoldersCount: number;
+  totalObjectsScanned: number;
+  truncated: boolean;
+}
+
+export interface ListMediaOptions {
+  flattenMonth?: boolean;
+  hideWpThumbnails?: boolean;
+  bypassCache?: boolean;
 }
 
 export function getFullMediaUrl(path: string | null | undefined): string {
@@ -133,17 +148,27 @@ export async function uploadMedia(file: File, folder: string = "uploads"): Promi
   }
 }
 
-export async function listMedia(folder: string = "", cursor?: string): Promise<{ data: MediaFile[]; nextCursor: string | null; error: Error | null }> {
+export async function listMedia(
+  folder: string = "",
+  cursor?: string,
+  options?: ListMediaOptions
+): Promise<{ data: MediaFile[]; nextCursor: string | null; meta: MediaListMeta | null; error: Error | null }> {
   try {
-    const { data, nextCursor, error } = await listMediaFilesFn({ 
-      data: { prefix: folder, ...(cursor ? { cursor } : {}) }
+    const { data, nextCursor, meta, error } = await listMediaFilesFn({
+      data: {
+        prefix: folder,
+        ...(cursor ? { cursor } : {}),
+        ...(options?.flattenMonth !== undefined ? { flattenMonth: options.flattenMonth } : {}),
+        ...(options?.hideWpThumbnails !== undefined ? { hideWpThumbnails: options.hideWpThumbnails } : {}),
+        ...(options?.bypassCache !== undefined ? { bypassCache: options.bypassCache } : {}),
+      }
     });
     if (error) throw new Error(error);
     
-    return { data: data || [], nextCursor: nextCursor || null, error: null };
+    return { data: data || [], nextCursor: nextCursor || null, meta: meta || null, error: null };
   } catch (err: any) {
     console.error("Error listing media:", err);
-    return { data: [], nextCursor: null, error: err };
+    return { data: [], nextCursor: null, meta: null, error: err };
   }
 }
 

@@ -39,14 +39,239 @@ export const getPresignedUploadUrlFn = createServerFn({ method: "POST" })
     }
   });
 
+const MONTH_PREFIX_RE = /^\d{4}\/(0[1-9]|1[0-2])\/$/;
+const ADVMO_FILE_RE = /^(\d{8})\/([^/]+)$/;
+const WP_THUMB_RE = /^(.+)-(\d+x\d+)(\.(?:jpe?g|png|webp|gif))$/i;
+const MAX_LIST_PAGES = 25;
+const MONTH_CACHE_TTL_MS = 60_000;
+const MONTH_CACHE_MAX_ENTRIES = 40;
+
+interface CachedMonthResult {
+  expiresAt: number;
+  data: any[];
+  meta: {
+    flattened: boolean;
+    hiddenVariantsCount: number;
+    advmoFoldersCount: number;
+    totalObjectsScanned: number;
+    truncated: boolean;
+  };
+}
+
+const monthListingCache = new Map<string, CachedMonthResult>();
+
+function clearMonthCacheForPrefix(prefixOrKey: string) {
+  const match = prefixOrKey.match(/^(\d{4}\/(?:0[1-9]|1[0-2])\/)/);
+  if (!match) {
+    monthListingCache.clear();
+    return;
+  }
+  const monthPrefix = match[1];
+  for (const cacheKey of Array.from(monthListingCache.keys())) {
+    if (cacheKey.startsWith(monthPrefix)) {
+      monthListingCache.delete(cacheKey);
+    }
+  }
+}
+
 export const listMediaFilesFn = createServerFn({ method: "POST" })
-  .validator((payload: { prefix: string; cursor?: string }) => payload)
+  .validator(
+    (payload: {
+      prefix: string;
+      cursor?: string;
+      flattenMonth?: boolean;
+      hideWpThumbnails?: boolean;
+      bypassCache?: boolean;
+    }) => payload
+  )
   .handler(async ({ data }) => {
-    const { prefix, cursor } = data;
-    
+    const {
+      prefix = "",
+      cursor,
+      flattenMonth = true,
+      hideWpThumbnails = true,
+      bypassCache = false,
+    } = data;
+
+    // Virtual flattening for WordPress Advanced Media Offloader folders: YYYY/MM/DDHHMMSS/file
+    // Leaves actual MinIO keys and public URLs completely untouched.
+    if (flattenMonth && MONTH_PREFIX_RE.test(prefix) && !cursor) {
+      const cacheKey = `${prefix}|hide=${hideWpThumbnails ? 1 : 0}`;
+      if (!bypassCache) {
+        const cached = monthListingCache.get(cacheKey);
+        if (cached && cached.expiresAt > Date.now()) {
+          return {
+            data: cached.data,
+            nextCursor: null,
+            meta: cached.meta,
+            error: null,
+          };
+        }
+      }
+
+      try {
+        const directFiles: any[] = [];
+        const customDirs = new Set<string>();
+        const advmoGroups = new Map<string, Array<{ key: string; name: string; size: number; createdAt: string }>>();
+
+        let continuationToken: string | undefined;
+        let pages = 0;
+        let totalObjectsScanned = 0;
+        let truncated = false;
+
+        do {
+          const response = await s3Client.send(
+            new ListObjectsV2Command({
+              Bucket: BUCKET_NAME,
+              Prefix: prefix,
+              MaxKeys: 1000,
+              ContinuationToken: continuationToken,
+            })
+          );
+          pages++;
+
+          if (response.Contents) {
+            for (const obj of response.Contents) {
+              if (!obj.Key || obj.Key.endsWith("/")) continue;
+              totalObjectsScanned++;
+              const rel = obj.Key.slice(prefix.length);
+              if (!rel) continue;
+
+              const advmoMatch = rel.match(ADVMO_FILE_RE);
+              if (!rel.includes("/")) {
+                directFiles.push({
+                  id: obj.Key,
+                  name: rel,
+                  url: `${MINIO_PUBLIC_URL}/${obj.Key}`,
+                  size: obj.Size || 0,
+                  type: "application/octet-stream",
+                  isFolder: false,
+                  created_at: obj.LastModified ? obj.LastModified.toISOString() : new Date().toISOString(),
+                });
+              } else if (advmoMatch) {
+                const folderCode = advmoMatch[1];
+                const fileName = advmoMatch[2];
+                const group = advmoGroups.get(folderCode) || [];
+                group.push({
+                  key: obj.Key,
+                  name: fileName,
+                  size: obj.Size || 0,
+                  createdAt: obj.LastModified ? obj.LastModified.toISOString() : new Date().toISOString(),
+                });
+                advmoGroups.set(folderCode, group);
+              } else {
+                const topDir = rel.split("/")[0];
+                if (topDir) customDirs.add(`${prefix}${topDir}/`);
+              }
+            }
+          }
+
+          if (response.IsTruncated && response.NextContinuationToken) {
+            if (pages < MAX_LIST_PAGES) {
+              continuationToken = response.NextContinuationToken;
+            } else {
+              truncated = true;
+              continuationToken = undefined;
+            }
+          } else {
+            continuationToken = undefined;
+          }
+        } while (continuationToken);
+
+        const items: any[] = [];
+
+        // Keep any real non-timestamp subfolders visible as navigable folders
+        for (const dirPrefix of Array.from(customDirs).sort()) {
+          items.push({
+            id: dirPrefix,
+            name: dirPrefix.split("/").filter(Boolean).pop() || dirPrefix,
+            url: "",
+            size: 0,
+            type: "folder",
+            isFolder: true,
+            created_at: new Date().toISOString(),
+          });
+        }
+
+        let hiddenVariantsCount = 0;
+        const flattenedFiles: any[] = [...directFiles];
+
+        for (const [, group] of advmoGroups.entries()) {
+          const lowerNames = new Set(group.map((g) => g.name.toLowerCase()));
+          const hiddenInGroup = new Map<string, number>();
+
+          // First pass: count WP resize variants per original sibling
+          const keepList: typeof group = [];
+          for (const file of group) {
+            const thumbMatch = hideWpThumbnails ? file.name.match(WP_THUMB_RE) : null;
+            if (thumbMatch) {
+              const baseLower = thumbMatch[1].toLowerCase();
+              const extLower = thumbMatch[3].toLowerCase();
+              const exactOriginal = `${baseLower}${extLower}`;
+              const scaledOriginal = `${baseLower}-scaled${extLower}`;
+              if (lowerNames.has(exactOriginal) || lowerNames.has(scaledOriginal)) {
+                const owner = lowerNames.has(exactOriginal) ? exactOriginal : scaledOriginal;
+                hiddenInGroup.set(owner, (hiddenInGroup.get(owner) || 0) + 1);
+                hiddenVariantsCount++;
+                continue;
+              }
+            }
+            keepList.push(file);
+          }
+
+          for (const file of keepList) {
+            const variants = hiddenInGroup.get(file.name.toLowerCase()) || 0;
+            flattenedFiles.push({
+              id: file.key,
+              name: file.name,
+              url: `${MINIO_PUBLIC_URL}/${file.key}`,
+              size: file.size,
+              type: "application/octet-stream",
+              isFolder: false,
+              created_at: file.createdAt,
+              ...(variants > 0 ? { variantCount: variants } : {}),
+            });
+          }
+        }
+
+        flattenedFiles.sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        items.push(...flattenedFiles);
+
+        const meta = {
+          flattened: advmoGroups.size > 0,
+          hiddenVariantsCount,
+          advmoFoldersCount: advmoGroups.size,
+          totalObjectsScanned,
+          truncated,
+        };
+
+        if (monthListingCache.size >= MONTH_CACHE_MAX_ENTRIES) {
+          const oldestKey = monthListingCache.keys().next().value;
+          if (oldestKey) monthListingCache.delete(oldestKey);
+        }
+        monthListingCache.set(cacheKey, {
+          expiresAt: Date.now() + MONTH_CACHE_TTL_MS,
+          data: items,
+          meta,
+        });
+
+        return {
+          data: items,
+          nextCursor: null,
+          meta,
+          error: null,
+        };
+      } catch (err: any) {
+        console.error("Error flattening month media listing:", err);
+        return { data: [], nextCursor: null, meta: null, error: err.message };
+      }
+    }
+
     const command = new ListObjectsV2Command({
       Bucket: BUCKET_NAME,
-      Prefix: prefix || "",
+      Prefix: prefix,
       Delimiter: "/",
       ContinuationToken: cursor || undefined,
     });
@@ -96,11 +321,12 @@ export const listMediaFilesFn = createServerFn({ method: "POST" })
       return { 
         data: items, 
         nextCursor: response.NextContinuationToken || null,
+        meta: null,
         error: null 
       };
     } catch (err: any) {
       console.error("Error listing files:", err);
-      return { data: [], nextCursor: null, error: err.message };
+      return { data: [], nextCursor: null, meta: null, error: err.message };
     }
   });
 
@@ -114,6 +340,7 @@ export const deleteMediaFileFn = createServerFn({ method: "POST" })
 
     try {
       await s3Client.send(command);
+      clearMonthCacheForPrefix(key);
       return { error: null };
     } catch (err: any) {
       console.error("Error deleting file:", err);
@@ -143,6 +370,7 @@ export const createFolderFn = createServerFn({ method: "POST" })
 
     try {
       await s3Client.send(command);
+      clearMonthCacheForPrefix(fullPath);
       return { error: null };
     } catch (err: any) {
       console.error("Error creating folder:", err);
@@ -165,6 +393,7 @@ export const deleteMediaFilesFn = createServerFn({ method: "POST" })
 
     try {
       await s3Client.send(command);
+      keys.forEach((k) => clearMonthCacheForPrefix(k));
       return { error: null };
     } catch (err: any) {
       console.error("Error deleting multiple files:", err);

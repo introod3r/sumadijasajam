@@ -1,10 +1,36 @@
 import { useState, useEffect, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { listMedia, uploadMedia, deleteMedia, deleteMediaMultiple, createFolder, MediaFile } from "@/lib/api/storage";
+import {
+  listMedia,
+  uploadMedia,
+  deleteMedia,
+  deleteMediaMultiple,
+  createFolder,
+  getOptimizedMediaUrl,
+  MediaFile,
+  MediaListMeta,
+} from "@/lib/api/storage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Loader2, Upload, Trash2, Copy, FileText, Image as ImageIcon, Eye, LayoutGrid, List, CheckSquare, Folder as FolderIcon, ChevronRight, FolderPlus } from "lucide-react";
+import {
+  Loader2,
+  Upload,
+  Trash2,
+  Copy,
+  FileText,
+  Eye,
+  LayoutGrid,
+  List,
+  CheckSquare,
+  Folder as FolderIcon,
+  ChevronRight,
+  FolderPlus,
+  Search,
+  Layers,
+  X,
+} from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -38,13 +64,54 @@ export const Route = createFileRoute("/admin/media")({
 type SortOption = "date_desc" | "date_asc" | "name_asc" | "name_desc" | "size_desc" | "size_asc";
 type ViewMode = "grid" | "list";
 
+const MONTH_PREFIX_RE = /^\d{4}\/(0[1-9]|1[0-2])\/$/;
+const YEAR_PREFIX_RE = /^\d{4}\/$/;
+const VISIBLE_BATCH_STEP = 40;
+
+const SERBIAN_MONTHS: Record<string, string> = {
+  "01": "Januar",
+  "02": "Februar",
+  "03": "Mart",
+  "04": "April",
+  "05": "Maj",
+  "06": "Jun",
+  "07": "Jul",
+  "08": "Avgust",
+  "09": "Septembar",
+  "10": "Oktobar",
+  "11": "Novembar",
+  "12": "Decembar",
+};
+
+function getFolderDisplayLabel(name: string, parentPrefix: string): { title: string; subtitle: string } {
+  if (YEAR_PREFIX_RE.test(parentPrefix) && SERBIAN_MONTHS[name]) {
+    return { title: `${name} · ${SERBIAN_MONTHS[name]}`, subtitle: "Mesečni folder" };
+  }
+  if (parentPrefix === "" && /^\d{4}$/.test(name)) {
+    return { title: name, subtitle: "Godina" };
+  }
+  return { title: name, subtitle: "Folder" };
+}
+
+function getBreadcrumbLabel(part: string, index: number, parts: string[]): string {
+  if (index === 1 && /^\d{4}$/.test(parts[0] || "") && SERBIAN_MONTHS[part]) {
+    return `${part} · ${SERBIAN_MONTHS[part]}`;
+  }
+  return part;
+}
+
 function AdminMediaPage() {
   const [files, setFiles] = useState<MediaFile[]>([]);
+  const [listMeta, setListMeta] = useState<MediaListMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortBy, setSortBy] = useState<SortOption>("date_desc");
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
+  const [flattenMonth, setFlattenMonth] = useState(true);
+  const [hideWpThumbnails, setHideWpThumbnails] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_BATCH_STEP);
   
   // Navigation & Pagination State
   const [currentFolder, setCurrentFolder] = useState<string>("");
@@ -57,19 +124,33 @@ function AdminMediaPage() {
   const [fileToDelete, setFileToDelete] = useState<MediaFile | null>(null);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
 
-  const fetchFiles = async (folder: string = "", cursor?: string, append: boolean = false) => {
+  const isMonthFolder = MONTH_PREFIX_RE.test(currentFolder);
+
+  const fetchFiles = async (
+    folder: string = "",
+    cursor?: string,
+    append: boolean = false,
+    bypassCache: boolean = false
+  ) => {
     if (!append) setIsLoading(true);
     else setIsLoadingMore(true);
 
-    const { data, nextCursor: newCursor, error } = await listMedia(folder, cursor);
+    const { data, nextCursor: newCursor, meta, error } = await listMedia(folder, cursor, {
+      flattenMonth,
+      hideWpThumbnails,
+      bypassCache,
+    });
     
     if (error) {
       toast.error("Greška pri učitavanju medija: " + error.message);
     } else {
       setFiles(prev => append ? [...prev, ...data] : data);
       setNextCursor(newCursor);
-      // Clear selection on new folder load
-      if (!append) setSelectedFiles(new Set());
+      if (!append) {
+        setListMeta(meta);
+        setSelectedFiles(new Set());
+        setVisibleCount(VISIBLE_BATCH_STEP);
+      }
     }
     
     if (!append) setIsLoading(false);
@@ -78,7 +159,11 @@ function AdminMediaPage() {
 
   useEffect(() => {
     fetchFiles(currentFolder);
-  }, [currentFolder]);
+  }, [currentFolder, flattenMonth, hideWpThumbnails]);
+
+  useEffect(() => {
+    setVisibleCount(VISIBLE_BATCH_STEP);
+  }, [searchQuery, sortBy]);
 
   const loadMore = () => {
     if (nextCursor) {
@@ -87,10 +172,12 @@ function AdminMediaPage() {
   };
 
   const navigateToFolder = (folderId: string) => {
+    setSearchQuery("");
     setCurrentFolder(folderId);
   };
 
   const navigateUp = (index: number) => {
+    setSearchQuery("");
     const parts = currentFolder.split('/').filter(Boolean);
     if (index === -1) {
       setCurrentFolder("");
@@ -99,21 +186,40 @@ function AdminMediaPage() {
     }
   };
 
-  const sortedFiles = useMemo(() => {
-    // We always want folders to appear first
-    const folders = files.filter(f => f.isFolder);
-    const regularFiles = files.filter(f => !f.isFolder);
+  const filteredAndSortedFiles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const visible = q
+      ? files.filter(
+          (f) => f.name.toLowerCase().includes(q) || f.id.toLowerCase().includes(q)
+        )
+      : files;
 
-    const sortFn = (a: MediaFile, b: MediaFile) => {
+    const folders = visible.filter((f) => f.isFolder);
+    const regularFiles = visible.filter((f) => !f.isFolder);
+
+    const sortFolders = (a: MediaFile, b: MediaFile) => {
+      const aNum = /^\d+$/.test(a.name);
+      const bNum = /^\d+$/.test(b.name);
+      if (sortBy === "date_desc" || sortBy === "name_desc") {
+        if (aNum && bNum) return Number(b.name) - Number(a.name);
+        if (aNum !== bNum) return aNum ? -1 : 1;
+        return b.name.localeCompare(a.name, "sr", { numeric: true });
+      }
+      if (aNum && bNum) return Number(a.name) - Number(b.name);
+      if (aNum !== bNum) return aNum ? -1 : 1;
+      return a.name.localeCompare(b.name, "sr", { numeric: true });
+    };
+
+    const sortFiles = (a: MediaFile, b: MediaFile) => {
       switch (sortBy) {
         case "date_desc":
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         case "date_asc":
           return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
         case "name_asc":
-          return a.name.localeCompare(b.name);
+          return a.name.localeCompare(b.name, "sr", { numeric: true });
         case "name_desc":
-          return b.name.localeCompare(a.name);
+          return b.name.localeCompare(a.name, "sr", { numeric: true });
         case "size_desc":
           return b.size - a.size;
         case "size_asc":
@@ -123,8 +229,14 @@ function AdminMediaPage() {
       }
     };
 
-    return [...folders.sort(sortFn), ...regularFiles.sort(sortFn)];
-  }, [files, sortBy]);
+    return [...folders.sort(sortFolders), ...regularFiles.sort(sortFiles)];
+  }, [files, sortBy, searchQuery]);
+
+  const displayedFiles = useMemo(
+    () => filteredAndSortedFiles.slice(0, visibleCount),
+    [filteredAndSortedFiles, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredAndSortedFiles.length - displayedFiles.length);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -141,7 +253,7 @@ function AdminMediaPage() {
       toast.error("Greška pri otpremanju: " + error.message);
     } else {
       toast.success("Fajl je uspešno sačuvan.");
-      fetchFiles(currentFolder);
+      fetchFiles(currentFolder, undefined, false, true);
     }
     
     setIsUploading(false);
@@ -170,7 +282,7 @@ function AdminMediaPage() {
         return newSet;
       });
       // Re-fetch current folder to ensure UI matches S3 state exactly
-      fetchFiles(currentFolder);
+      fetchFiles(currentFolder, undefined, false, true);
     }
     setFileToDelete(null);
   };
@@ -197,7 +309,7 @@ function AdminMediaPage() {
     } else {
       toast.success(`Uspešno obrisano ${selectedFiles.size} fajlova.`);
       setSelectedFiles(new Set());
-      fetchFiles(currentFolder);
+      fetchFiles(currentFolder, undefined, false, true);
     }
     setIsBulkDeleteOpen(false);
   };
@@ -220,10 +332,10 @@ function AdminMediaPage() {
   };
 
   const selectAll = () => {
-    if (selectedFiles.size === files.length) {
+    if (selectedFiles.size === filteredAndSortedFiles.length && filteredAndSortedFiles.length > 0) {
       setSelectedFiles(new Set());
     } else {
-      setSelectedFiles(new Set(files.map(f => f.id)));
+      setSelectedFiles(new Set(filteredAndSortedFiles.map(f => f.id)));
     }
   };
 
@@ -237,7 +349,7 @@ function AdminMediaPage() {
       toast.success("Folder uspešno kreiran.");
       setNewFolderName("");
       setIsNewFolderDialogOpen(false);
-      fetchFiles(currentFolder);
+      fetchFiles(currentFolder, undefined, false, true);
     }
   };
 
@@ -289,41 +401,106 @@ function AdminMediaPage() {
       </div>
 
       {/* Breadcrumbs */}
-      <div className="flex items-center text-sm bg-muted/30 px-3 py-2 rounded-md border text-muted-foreground overflow-x-auto whitespace-nowrap">
-        <button 
-          onClick={() => navigateUp(-1)} 
-          className={`hover:text-foreground transition-colors ${breadcrumbs.length === 0 ? 'text-foreground font-medium' : ''}`}
-        >
-          Početna
-        </button>
-        {breadcrumbs.map((part, index) => (
-          <div key={index} className="flex items-center">
-            <ChevronRight className="h-4 w-4 mx-1 opacity-50" />
-            <button 
-              onClick={() => navigateUp(index)}
-              className={`hover:text-foreground transition-colors ${index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}`}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/30 px-3 py-2 rounded-md border">
+        <div className="flex items-center text-sm text-muted-foreground overflow-x-auto whitespace-nowrap">
+          <button 
+            onClick={() => navigateUp(-1)} 
+            className={`hover:text-foreground transition-colors ${breadcrumbs.length === 0 ? 'text-foreground font-medium' : ''}`}
+          >
+            Početna
+          </button>
+          {breadcrumbs.map((part, index) => (
+            <div key={index} className="flex items-center">
+              <ChevronRight className="h-4 w-4 mx-1 opacity-50" />
+              <button 
+                onClick={() => navigateUp(index)}
+                className={`hover:text-foreground transition-colors ${index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}`}
+              >
+                {getBreadcrumbLabel(part, index, breadcrumbs)}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {isMonthFolder && (
+          <div className="flex flex-wrap items-center gap-2">
+            {flattenMonth && listMeta?.flattened && (
+              <Badge variant="secondary" className="text-xs font-normal gap-1.5">
+                <Layers className="h-3.5 w-3.5 text-accent" />
+                Ujedinjeno iz {listMeta.advmoFoldersCount} podfoldera
+                {hideWpThumbnails && listMeta.hiddenVariantsCount > 0
+                  ? ` · skriveno ${listMeta.hiddenVariantsCount} WP duplikata`
+                  : ""}
+              </Badge>
+            )}
+            {flattenMonth && (
+              <Button
+                type="button"
+                variant={hideWpThumbnails ? "outline" : "secondary"}
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => setHideWpThumbnails((prev) => !prev)}
+              >
+                {hideWpThumbnails ? "Prikaži i WP veličine" : "Samo originali"}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant={flattenMonth ? "outline" : "secondary"}
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => setFlattenMonth((prev) => !prev)}
             >
-              {part}
-            </button>
+              {flattenMonth ? "Klasičan prikaz foldera" : "Ujedinjeni prikaz meseca"}
+            </Button>
           </div>
-        ))}
+        )}
       </div>
 
+      {isMonthFolder && flattenMonth && listMeta?.truncated && (
+        <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2">
+          Mesec sadrži više od 25.000 S3 objekata — prikazan je prvi deo. Za potpun pregled uključite „Klasičan prikaz foldera”.
+        </p>
+      )}
+
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-center bg-card p-2 rounded-md border gap-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center bg-card p-2 rounded-md border gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="ghost" size="sm" onClick={selectAll} className="gap-2">
             <CheckSquare className="h-4 w-4" />
-            {selectedFiles.size === files.length && files.length > 0 ? "Poništi sve" : "Izaberi sve"}
+            {selectedFiles.size === filteredAndSortedFiles.length && filteredAndSortedFiles.length > 0 ? "Poništi sve" : "Izaberi sve"}
           </Button>
-          <div className="text-sm text-muted-foreground">
-            Ukupno: {files.length} fajlova {nextCursor ? '+' : ''}
+          <div className="text-sm text-muted-foreground tabular-nums">
+            Ukupno: {filteredAndSortedFiles.length} {nextCursor ? '+' : ''}
+            {displayedFiles.length < filteredAndSortedFiles.length
+              ? ` (prikazano ${displayedFiles.length})`
+              : ""}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[180px] sm:flex-none sm:w-[220px]">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Pretraži po imenu..."
+              className="h-9 pl-8 pr-8 text-sm"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Obriši pretragu"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
           <Select value={sortBy} onValueChange={(val: SortOption) => setSortBy(val)}>
-            <SelectTrigger className="w-[180px] h-9">
+            <SelectTrigger className="w-[170px] h-9">
               <SelectValue placeholder="Sortiraj..." />
             </SelectTrigger>
             <SelectContent>
@@ -342,6 +519,7 @@ function AdminMediaPage() {
               size="icon" 
               className={`h-9 w-9 rounded-none ${viewMode === 'grid' ? 'bg-muted' : ''}`}
               onClick={() => setViewMode('grid')}
+              aria-label="Prikaz mreže"
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
@@ -350,6 +528,7 @@ function AdminMediaPage() {
               size="icon" 
               className={`h-9 w-9 rounded-none ${viewMode === 'list' ? 'bg-muted' : ''}`}
               onClick={() => setViewMode('list')}
+              aria-label="Prikaz liste"
             >
               <List className="h-4 w-4" />
             </Button>
@@ -359,19 +538,26 @@ function AdminMediaPage() {
 
       <div className={`rounded-md border bg-card ${viewMode === 'grid' ? 'p-6' : ''} min-h-[400px]`}>
         {isLoading ? (
-          <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+          <div className="flex flex-col items-center justify-center h-[300px] text-muted-foreground gap-3">
             <Loader2 className="h-8 w-8 animate-spin" />
+            {isMonthFolder && flattenMonth && (
+              <p className="text-xs">Ujedinjavam slike iz ovog meseca...</p>
+            )}
           </div>
-        ) : files.length === 0 ? (
+        ) : filteredAndSortedFiles.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-[300px] text-muted-foreground space-y-4">
             <FolderIcon className="h-12 w-12 opacity-20" />
-            <p>Ovaj folder je prazan.</p>
+            <p>{searchQuery ? "Nema rezultata za unetu pretragu." : "Ovaj folder je prazan."}</p>
           </div>
         ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {sortedFiles.map(file => {
+            {displayedFiles.map(file => {
               const isImage = !file.isFolder && !!file.name.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i);
               const isSelected = selectedFiles.has(file.id);
+              const folderLabel = file.isFolder ? getFolderDisplayLabel(file.name, currentFolder) : null;
+              const thumbUrl = isImage
+                ? getOptimizedMediaUrl(file.url, { width: 320, height: 320 })
+                : file.url;
               
               return (
                 <Card 
@@ -379,23 +565,13 @@ function AdminMediaPage() {
                   className={`overflow-hidden group relative transition-all ${isSelected ? 'ring-2 ring-primary border-primary' : ''}`}
                   onDoubleClick={() => file.isFolder && navigateToFolder(file.id)}
                 >
-                  <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                  <div className={`absolute top-2 left-2 z-10 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}>
                     <Checkbox 
                       checked={isSelected} 
                       onCheckedChange={() => toggleSelection(file.id)}
-                      className="bg-background/80 data-[state=checked]:bg-primary"
+                      className={isSelected ? "bg-primary" : "bg-background/80 data-[state=checked]:bg-primary"}
                     />
                   </div>
-                  {/* Always show checkbox if selected */}
-                  {isSelected && (
-                    <div className="absolute top-2 left-2 z-10">
-                      <Checkbox 
-                        checked={isSelected} 
-                        onCheckedChange={() => toggleSelection(file.id)}
-                        className="bg-primary"
-                      />
-                    </div>
-                  )}
 
                   <div 
                     className="aspect-square bg-muted flex items-center justify-center relative overflow-hidden cursor-pointer"
@@ -412,8 +588,15 @@ function AdminMediaPage() {
                        <FolderIcon className="h-16 w-16 text-muted-foreground/60 transition-transform group-hover:scale-110" />
                     ) : isImage ? (
                       <img 
-                        src={file.url} 
+                        src={thumbUrl} 
                         alt={file.name} 
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (e.currentTarget.src !== file.url) {
+                            e.currentTarget.src = file.url;
+                          }
+                        }}
                         className={`object-cover w-full h-full transition-transform ${isSelected ? 'scale-95 rounded-md' : 'group-hover:scale-105'}`}
                       />
                     ) : (
@@ -423,7 +606,7 @@ function AdminMediaPage() {
                     {/* Hover Actions (Only for files) */}
                     {!file.isFolder && (
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <Button variant="secondary" size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); window.open(file.url, '_blank'); }} title="Pregledaj">
+                        <Button variant="secondary" size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); window.open(file.url, '_blank'); }} title="Pregledaj original">
                           <Eye className="h-4 w-4" />
                         </Button>
                         <Button variant="secondary" size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleCopyUrl(file.url); }} title="Kopiraj link">
@@ -436,11 +619,13 @@ function AdminMediaPage() {
                     )}
                   </div>
                   <CardContent className="p-3 text-xs border-t bg-card">
-                    <p className="truncate font-medium flex items-center gap-1" title={file.name}>
-                      {file.name}
+                    <p className="truncate font-medium flex items-center gap-1" title={file.isFolder ? folderLabel?.title : file.id}>
+                      {file.isFolder ? folderLabel?.title : file.name}
                     </p>
-                    <p className="text-muted-foreground mt-1">
-                      {file.isFolder ? 'Folder' : `${(file.size / 1024).toFixed(1)} KB`}
+                    <p className="text-muted-foreground mt-1 tabular-nums truncate">
+                      {file.isFolder
+                        ? folderLabel?.subtitle
+                        : `${(file.size / 1024).toFixed(1)} KB${file.variantCount ? ` · +${file.variantCount} WP` : ""}`}
                     </p>
                   </CardContent>
                 </Card>
@@ -455,7 +640,7 @@ function AdminMediaPage() {
                 <tr>
                   <th scope="col" className="p-4 w-10">
                     <Checkbox 
-                      checked={selectedFiles.size === files.length && files.length > 0} 
+                      checked={selectedFiles.size === filteredAndSortedFiles.length && filteredAndSortedFiles.length > 0} 
                       onCheckedChange={selectAll}
                     />
                   </th>
@@ -466,9 +651,13 @@ function AdminMediaPage() {
                 </tr>
               </thead>
               <tbody>
-                {sortedFiles.map((file) => {
+                {displayedFiles.map((file) => {
                   const isImage = !file.isFolder && !!file.name.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i);
                   const isSelected = selectedFiles.has(file.id);
+                  const folderLabel = file.isFolder ? getFolderDisplayLabel(file.name, currentFolder) : null;
+                  const thumbUrl = isImage
+                    ? getOptimizedMediaUrl(file.url, { width: 120, height: 120 })
+                    : file.url;
                   
                   return (
                     <tr 
@@ -488,26 +677,39 @@ function AdminMediaPage() {
                             {file.isFolder ? (
                                <FolderIcon className="h-5 w-5 text-muted-foreground" />
                             ) : isImage ? (
-                              <img src={file.url} alt="" className="w-full h-full object-cover" />
+                              <img
+                                src={thumbUrl}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => {
+                                  if (e.currentTarget.src !== file.url) {
+                                    e.currentTarget.src = file.url;
+                                  }
+                                }}
+                                className="w-full h-full object-cover"
+                              />
                             ) : (
                               <FileText className="h-5 w-5 text-muted-foreground opacity-50" />
                             )}
                           </div>
-                          <span className={`font-medium max-w-[200px] sm:max-w-[300px] truncate ${file.isFolder ? 'text-primary' : ''}`} title={file.name}>
-                            {file.name}
+                          <span className={`font-medium max-w-[200px] sm:max-w-[340px] truncate ${file.isFolder ? 'text-primary' : ''}`} title={file.isFolder ? folderLabel?.title : file.id}>
+                            {file.isFolder ? folderLabel?.title : file.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-3 text-muted-foreground">
-                        {file.isFolder ? '-' : `${(file.size / 1024).toFixed(1)} KB`}
+                      <td className="px-6 py-3 text-muted-foreground tabular-nums">
+                        {file.isFolder
+                          ? '-'
+                          : `${(file.size / 1024).toFixed(1)} KB${file.variantCount ? ` (+${file.variantCount})` : ""}`}
                       </td>
-                      <td className="px-6 py-3 text-muted-foreground">
+                      <td className="px-6 py-3 text-muted-foreground tabular-nums">
                         {file.isFolder ? '-' : new Date(file.created_at).toLocaleDateString('sr-RS')}
                       </td>
                       <td className="px-6 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                         {!file.isFolder && (
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.open(file.url, '_blank')} title="Pregledaj">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => window.open(file.url, '_blank')} title="Pregledaj original">
                               <Eye className="h-4 w-4 text-muted-foreground" />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyUrl(file.url)} title="Kopiraj link">
@@ -527,7 +729,29 @@ function AdminMediaPage() {
           </div>
         )}
         
-        {/* Pagination: Load More */}
+        {/* Client-side progressive batching for flattened month listings */}
+        {!isLoading && remainingCount > 0 && (
+          <div className="flex flex-wrap justify-center gap-2 p-6 border-t mt-4 bg-muted/20">
+            <Button
+              variant="outline"
+              onClick={() => setVisibleCount((prev) => prev + VISIBLE_BATCH_STEP)}
+              className="min-w-[200px]"
+            >
+              Prikaži još ({Math.min(VISIBLE_BATCH_STEP, remainingCount)} od preostalih {remainingCount})
+            </Button>
+            {remainingCount > VISIBLE_BATCH_STEP && (
+              <Button
+                variant="ghost"
+                onClick={() => setVisibleCount(filteredAndSortedFiles.length)}
+                className="text-muted-foreground"
+              >
+                Prikaži sve ({filteredAndSortedFiles.length})
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* S3 Cursor Pagination (classic folder mode) */}
         {nextCursor && (
           <div className="flex justify-center p-6 border-t mt-4 bg-muted/20">
             <Button 
