@@ -215,7 +215,7 @@ export function PageLivePreviewModal({
         {/* Viewport frame container */}
         <div className="flex-1 bg-muted/20 overflow-y-auto p-0 sm:p-4 flex justify-center items-start transition-all">
           <div
-            className={`w-full bg-background sm:border sm:rounded-xl shadow-2xl overflow-hidden my-auto transition-all min-h-full sm:min-h-0 ${widthClass}`}
+            className={`vb-canvas-light w-full sm:border sm:rounded-xl shadow-2xl overflow-hidden my-auto transition-all min-h-full sm:min-h-0 ${widthClass}`}
           >
             {type === "news" && (
               <div className="bg-primary/5 pb-10 border-b">

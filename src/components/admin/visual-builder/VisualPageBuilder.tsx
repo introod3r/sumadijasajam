@@ -9,6 +9,7 @@ import {
   SAMPLE_BUILDER_PAGE,
 } from "@/lib/cms/visualBlocks";
 import { saveVisualBuilderBlocks } from "@/lib/api/visualBuilder";
+import { useCmsTheme } from "@/lib/theme/useCmsTheme";
 import { VisualWidgetPalette } from "./VisualWidgetPalette";
 import { VisualInspector } from "./VisualInspector";
 import { VisualCanvasRenderer } from "./VisualCanvasRenderer";
@@ -117,7 +118,7 @@ export function VisualPageBuilder({
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isPageSettingsOpen, setIsPageSettingsOpen] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme: toggleDarkMode } = useCmsTheme("dark");
 
   // History stack for Undo/Redo (capped at MAX_HISTORY)
   const [history, setHistory] = useState<AnyVisualBlock[][]>([initialBlocks]);
@@ -136,43 +137,6 @@ export function VisualPageBuilder({
     historyRef.current = history;
     historyIndexRef.current = historyIndex;
   }, [history, historyIndex]);
-
-  // Restore saved builder theme preference (default: Elementor-style dark mode)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const saved = localStorage.getItem("visual_builder_theme");
-      if (saved === "light") setIsDarkMode(false);
-      else setIsDarkMode(true);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  // Apply `.vb-dark` on <html> while mounted so Radix portals match builder chrome cleanly
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const root = document.documentElement;
-    if (isDarkMode) root.classList.add("vb-dark");
-    else root.classList.remove("vb-dark");
-    return () => {
-      root.classList.remove("vb-dark");
-    };
-  }, [isDarkMode]);
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem("visual_builder_theme", next ? "dark" : "light");
-        } catch {
-          // ignore storage errors
-        }
-      }
-      return next;
-    });
-  };
 
   // Open navigator by default on wide desktop viewports (client-side only to avoid hydration mismatch)
   useEffect(() => {

@@ -38,10 +38,13 @@ import {
   UserCog,
   History,
   ExternalLink,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { clearAdminSession, getAdminSession, useAdminAuth, useSessionCountdown } from "@/lib/auth/adminAuth";
+import { useCmsTheme } from "@/lib/theme/useCmsTheme";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
@@ -152,6 +155,7 @@ function AdminCountdownText() {
 
 function AdminLayout() {
   const { user, logout, resetTimer } = useAdminAuth();
+  const { isDarkMode, toggleTheme } = useCmsTheme("dark");
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const activeCrumb = getActiveSectionLabel(pathname);
@@ -322,6 +326,22 @@ function AdminLayout() {
               </span>
               <RefreshCw className="h-3 w-3 opacity-40 ml-0.5" />
             </button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={toggleTheme}
+              className="h-8 w-8 p-0 cursor-pointer shrink-0"
+              title={isDarkMode ? "Prebaci CMS na svetlu temu" : "Prebaci CMS na tamnu temu"}
+              aria-label={isDarkMode ? "Prebaci CMS na svetlu temu" : "Prebaci CMS na tamnu temu"}
+            >
+              {isDarkMode ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" />
+              )}
+            </Button>
 
             <Button variant="outline" asChild size="sm" className="text-xs gap-1.5">
               <Link to="/">

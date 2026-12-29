@@ -181,7 +181,7 @@
   --border-strong: #464b54;
   --input: #363a42;
   --ring: #e4761b;
-  --sidebar: #1f2124;
+  --sidebar: #181a1d;
   --sidebar-foreground: #eceef1;
   --sidebar-primary: #1f7a57;
   --sidebar-primary-foreground: #ffffff;
@@ -189,7 +189,50 @@
   --sidebar-accent-foreground: #eceef1;
   --sidebar-border: #33373e;
   --sidebar-ring: #e4761b;
+  /* Re-bind Tailwind v4 @theme inline --color-* tokens inside dark CMS/Builder chrome */
+  --color-background: #1f2124;
+  --color-surface: #181a1d;
+  --color-surface-2: #2b2e33;
+  --color-foreground: #eceef1;
+  --color-card: #26292e;
+  --color-card-foreground: #eceef1;
+  --color-popover: #23262b;
+  --color-popover-foreground: #eceef1;
+  --color-primary: #1f7a57;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: #269168;
+  --color-primary-line: rgba(255, 255, 255, 0.14);
+  --color-secondary: #2c3036;
+  --color-secondary-foreground: #eceef1;
+  --color-muted: #292c31;
+  --color-muted-foreground: #9ca3af;
+  --color-accent: #e4761b;
+  --color-accent-foreground: #ffffff;
+  --color-gold: #d4b259;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #33373e;
+  --color-border-strong: #464b54;
+  --color-input: #363a42;
+  --color-ring: #e4761b;
+  --color-sidebar: #181a1d;
+  --color-sidebar-foreground: #eceef1;
+  --color-sidebar-primary: #1f7a57;
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: #2c3036;
+  --color-sidebar-accent-foreground: #eceef1;
+  --color-sidebar-border: #33373e;
+  --color-sidebar-ring: #e4761b;
 }
+
+/* Improve contrast of CMS status pills when dark mode is active */
+.vb-dark .text-emerald-600 { color: #34d399; }
+.vb-dark .text-amber-600 { color: #fbbf24; }
+.vb-dark .text-sky-600 { color: #38bdf8; }
+.vb-dark .text-purple-600 { color: #c084fc; }
+.vb-dark .text-slate-600 { color: #cbd5e1; }
+.vb-dark .text-rose-500 { color: #fb7185; }
+.vb-dark .text-neutral-600 { color: #cbd5e1; }
 
 .vb-dark ::-webkit-scrollbar {
   width: 8px;
