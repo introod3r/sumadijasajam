@@ -41,6 +41,8 @@ export const Route = createFileRoute("/galerija")({
   component: GalleryPage,
 });
 
+const MODAL_BATCH_STEP = 24;
+
 function GalleryPage() {
   const { albums, page } = Route.useLoaderData();
   const translation = page?.translation;
@@ -51,6 +53,7 @@ function GalleryPage() {
   const [selectedAlbum, setSelectedAlbum] = useState<GalleryAlbum | null>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [modalVisibleCount, setModalVisibleCount] = useState<number>(MODAL_BATCH_STEP);
 
   const categories = Array.from(new Set(albums.map((a) => a.category).filter(Boolean)));
 
@@ -168,6 +171,7 @@ function GalleryPage() {
                   onClick={() => {
                     setSelectedAlbum(album);
                     setActivePhotoIndex(null);
+                    setModalVisibleCount(MODAL_BATCH_STEP);
                   }}
                   className="group block cursor-pointer bg-card border rounded-2xl overflow-hidden hover:border-accent hover:shadow-lg transition-all"
                 >
@@ -242,34 +246,63 @@ function GalleryPage() {
                   <p className="text-sm">U ovom albumu još nema fotografija.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
-                  {selectedAlbum.images.map((img, index) => (
-                    <div
-                      key={img.id || index}
-                      onClick={() => setActivePhotoIndex(index)}
-                      className="group relative aspect-video rounded-xl overflow-hidden bg-muted cursor-pointer hover:shadow-md transition-all"
-                    >
-                      <img
-                        src={getOptimizedMediaUrl(img.url, { width: 640, height: 360 })}
-                        alt={img.caption || `Slika ${index + 1}`}
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          const fallback = getFullMediaUrl(img.url);
-                          if (fallback && e.currentTarget.src !== fallback) {
-                            e.currentTarget.src = fallback;
-                          }
-                        }}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      {img.caption && (
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white text-xs p-2.5 truncate">
-                          {img.caption}
-                        </div>
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
+                    {selectedAlbum.images.slice(0, modalVisibleCount).map((img, index) => (
+                      <button
+                        key={img.id || index}
+                        type="button"
+                        onClick={() => setActivePhotoIndex(index)}
+                        aria-label={img.caption || `Otvori sliku ${index + 1}`}
+                        className="group relative aspect-video w-full rounded-xl overflow-hidden bg-muted cursor-pointer hover:shadow-md transition-all text-left"
+                      >
+                        <img
+                          src={getOptimizedMediaUrl(img.url, { width: 640, height: 360 })}
+                          alt={img.caption || `Slika ${index + 1}`}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            const fallback = getFullMediaUrl(img.url);
+                            if (fallback && e.currentTarget.src !== fallback) {
+                              e.currentTarget.src = fallback;
+                            }
+                          }}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {img.caption && (
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white text-xs p-2.5 truncate">
+                            {img.caption}
+                          </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  {selectedAlbum.images.length > modalVisibleCount && (
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                          setModalVisibleCount((prev) =>
+                            Math.min(selectedAlbum.images.length, prev + MODAL_BATCH_STEP)
+                          )
+                        }
+                      >
+                        Prikaži još ({Math.min(MODAL_BATCH_STEP, selectedAlbum.images.length - modalVisibleCount)} od preostalih {selectedAlbum.images.length - modalVisibleCount})
+                      </Button>
+                      {selectedAlbum.images.length - modalVisibleCount > MODAL_BATCH_STEP && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="text-muted-foreground"
+                          onClick={() => setModalVisibleCount(selectedAlbum.images.length)}
+                        >
+                          Prikaži sve ({selectedAlbum.images.length})
+                        </Button>
                       )}
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               )}
             </div>
           )}
