@@ -36,6 +36,10 @@ import {
   Settings,
   Sun,
   Moon,
+  ChevronLeft,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -105,6 +109,7 @@ export function VisualPageBuilder({
   const [insertAtIndex, setInsertAtIndex] = useState<number | null>(null);
   const [device, setDevice] = useState<DeviceMode>("desktop");
   const [isLivePreview, setIsLivePreview] = useState(false);
+  const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(true);
   const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -261,6 +266,7 @@ export function VisualPageBuilder({
   const handleRequestInsertAtIndex = useCallback((idx: number) => {
     setInsertAtIndex(idx);
     setActiveSidebarTab("elements");
+    setIsLeftPanelOpen(true);
     setIsLivePreview(false);
   }, []);
 
@@ -269,6 +275,7 @@ export function VisualPageBuilder({
     setSelectedBlockId(id);
     setInsertAtIndex(null);
     setActiveSidebarTab("inspector");
+    setIsLeftPanelOpen(true);
   }, []);
 
   // Update block
@@ -564,6 +571,13 @@ export function VisualPageBuilder({
         return;
       }
 
+      if (isMod && e.key === "\\") {
+        e.preventDefault();
+        setIsLivePreview(false);
+        setIsLeftPanelOpen((prev) => !prev);
+        return;
+      }
+
       if (isEditable || !isMod) return;
 
       const key = e.key.toLowerCase();
@@ -587,6 +601,9 @@ export function VisualPageBuilder({
     if (device === "tablet") return "768px";
     return "100%";
   };
+
+  const isFullWidthDesktop =
+    device === "desktop" && (isLivePreview || (!isLeftPanelOpen && !isNavigatorOpen));
 
   return (
     <div
@@ -847,6 +864,31 @@ export function VisualPageBuilder({
 
           <Button
             type="button"
+            variant={!isLeftPanelOpen && !isLivePreview ? "outline" : "secondary"}
+            size="sm"
+            onClick={() => {
+              setIsLivePreview(false);
+              setIsLeftPanelOpen((prev) => !prev);
+            }}
+            className="h-8 w-8 p-0 cursor-pointer"
+            title={
+              isLeftPanelOpen && !isLivePreview
+                ? "Sakrij levi panel (Ctrl+\\)"
+                : "Prikaži levi panel (Ctrl+\\)"
+            }
+            aria-label={
+              isLeftPanelOpen && !isLivePreview ? "Sakrij levi panel" : "Prikaži levi panel"
+            }
+          >
+            {isLeftPanelOpen && !isLivePreview ? (
+              <PanelLeftClose className="h-3.5 w-3.5" />
+            ) : (
+              <PanelLeftOpen className="h-3.5 w-3.5" />
+            )}
+          </Button>
+
+          <Button
+            type="button"
             variant={isNavigatorOpen && !isLivePreview ? "secondary" : "outline"}
             size="sm"
             onClick={() => {
@@ -866,10 +908,15 @@ export function VisualPageBuilder({
             size="sm"
             onClick={() => setIsLivePreview((prev) => !prev)}
             className="h-8 gap-1.5 text-xs cursor-pointer"
+            title={
+              isLivePreview
+                ? "Prikaži panele za uređivanje"
+                : "Sakrij sve panele i prikaži stranicu u punoj širini"
+            }
           >
             {isLivePreview ? (
               <>
-                <EyeOff className="h-3.5 w-3.5 text-primary" />
+                <EyeOff className={`h-3.5 w-3.5 ${isDarkMode ? "text-accent" : "text-primary"}`} />
                 <span className="hidden sm:inline">Panele</span>
               </>
             ) : (
@@ -896,73 +943,98 @@ export function VisualPageBuilder({
 
       {/* 2. MAIN WORKSPACE */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Left Sidebar: Widget Palette / Inspector */}
+        {/* Left Sidebar: Widget Palette / Inspector with Elementor-style collapse handle */}
         {!isLivePreview && (
-          <aside className="w-80 sm:w-[400px] bg-background border-r flex flex-col shrink-0 z-30 shadow-md">
-            <div className="grid grid-cols-2 border-b text-xs font-semibold shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveSidebarTab("elements")}
-                className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeSidebarTab === "elements"
-                    ? isDarkMode
-                      ? "border-accent text-accent bg-accent/10"
-                      : "border-primary text-primary bg-primary/5"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Plus className="h-4 w-4" />
-                <span>Elementi</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSidebarTab("inspector")}
-                className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
-                  activeSidebarTab === "inspector"
-                    ? isDarkMode
-                      ? "border-accent text-accent bg-accent/10"
-                      : "border-primary text-primary bg-primary/5"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Layers className="h-4 w-4" />
-                <span>Podešavanja</span>
-                {selectedBlock && (
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${isDarkMode ? "bg-accent" : "bg-primary"}`}
-                  />
-                )}
-              </button>
-            </div>
+          <div className="relative flex shrink-0 z-30">
+            {isLeftPanelOpen && (
+              <aside className="w-80 sm:w-[400px] bg-background border-r flex flex-col shrink-0 shadow-md">
+                <div className="grid grid-cols-2 border-b text-xs font-semibold shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSidebarTab("elements")}
+                    className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                      activeSidebarTab === "elements"
+                        ? isDarkMode
+                          ? "border-accent text-accent bg-accent/10"
+                          : "border-primary text-primary bg-primary/5"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Elementi</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSidebarTab("inspector")}
+                    className={`py-3 flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                      activeSidebarTab === "inspector"
+                        ? isDarkMode
+                          ? "border-accent text-accent bg-accent/10"
+                          : "border-primary text-primary bg-primary/5"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Layers className="h-4 w-4" />
+                    <span>Podešavanja</span>
+                    {selectedBlock && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${isDarkMode ? "bg-accent" : "bg-primary"}`}
+                      />
+                    )}
+                  </button>
+                </div>
 
-            <div className="flex-1 overflow-y-auto">
-              {activeSidebarTab === "elements" ? (
-                <VisualWidgetPalette
-                  onAddWidget={(type) => handleAddWidget(type)}
-                  insertAtIndex={insertAtIndex}
-                  onCancelInsert={() => setInsertAtIndex(null)}
-                />
+                <div className="flex-1 overflow-y-auto">
+                  {activeSidebarTab === "elements" ? (
+                    <VisualWidgetPalette
+                      onAddWidget={(type) => handleAddWidget(type)}
+                      insertAtIndex={insertAtIndex}
+                      onCancelInsert={() => setInsertAtIndex(null)}
+                    />
+                  ) : (
+                    <VisualInspector
+                      block={selectedBlock}
+                      hasCopiedStyle={Boolean(copiedStyle)}
+                      onUpdateBlock={handleUpdateBlock}
+                      onCopyStyle={handleCopyStyle}
+                      onPasteStyle={handlePasteStyle}
+                    />
+                  )}
+                </div>
+              </aside>
+            )}
+
+            {/* Elementor-style floating vertical collapse/expand handle */}
+            <button
+              type="button"
+              onClick={() => setIsLeftPanelOpen((prev) => !prev)}
+              title={
+                isLeftPanelOpen ? "Sakrij levi panel (Ctrl+\\)" : "Prikaži levi panel (Ctrl+\\)"
+              }
+              aria-label={isLeftPanelOpen ? "Sakrij levi panel" : "Prikaži levi panel"}
+              className="absolute top-1/2 -translate-y-1/2 -right-5 h-14 w-5 flex items-center justify-center rounded-r-md border border-l-0 bg-card text-muted-foreground hover:text-accent hover:bg-muted shadow-md transition-colors cursor-pointer z-40"
+            >
+              {isLeftPanelOpen ? (
+                <ChevronLeft className="h-3.5 w-3.5" />
               ) : (
-                <VisualInspector
-                  block={selectedBlock}
-                  hasCopiedStyle={Boolean(copiedStyle)}
-                  onUpdateBlock={handleUpdateBlock}
-                  onCopyStyle={handleCopyStyle}
-                  onPasteStyle={handlePasteStyle}
-                />
+                <ChevronRight className="h-3.5 w-3.5" />
               )}
-            </div>
-          </aside>
+            </button>
+          </div>
         )}
 
         {/* Center: Live Interactive Canvas (stays WYSIWYG light theme like Elementor) */}
         <main
-          className={`flex-1 overflow-y-auto w-full h-full p-2 sm:p-6 flex flex-col items-center justify-start ${
-            isDarkMode ? "vb-canvas-backdrop-dark" : "vb-canvas-backdrop-light"
-          }`}
+          className={`flex-1 overflow-y-auto w-full h-full flex flex-col items-center justify-start transition-all ${
+            isFullWidthDesktop ? "p-0" : "p-2 sm:p-6"
+          } ${isDarkMode ? "vb-canvas-backdrop-dark" : "vb-canvas-backdrop-light"}`}
         >
           <div
-            className="vb-canvas-light shadow-2xl transition-all duration-300 rounded-xl overflow-visible border border-black/10 my-0 mb-32 min-h-screen"
+            className={`vb-canvas-light transition-all duration-300 overflow-visible my-0 min-h-screen ${
+              isFullWidthDesktop
+                ? "rounded-none border-0 shadow-none mb-0"
+                : "rounded-xl border border-black/10 shadow-2xl mb-32"
+            }`}
             style={{
               width: getCanvasWidth(),
               maxWidth: "100%",
@@ -987,18 +1059,36 @@ export function VisualPageBuilder({
           </div>
         </main>
 
-        {/* Right Docked Navigator Panel */}
-        {!isLivePreview && isNavigatorOpen && (
-          <VisualNavigatorPanel
-            blocks={blocks}
-            selectedBlockId={selectedBlockId}
-            onSelectBlock={handleSelectBlock}
-            onReorder={handleReorderBlock}
-            onDuplicate={handleDuplicateBlock}
-            onDelete={handleDeleteBlock}
-            onToggleVisibility={handleToggleVisibility}
-            onClose={() => setIsNavigatorOpen(false)}
-          />
+        {/* Right Docked Navigator Panel with matching collapse handle */}
+        {!isLivePreview && (
+          <div className="relative flex shrink-0 z-30">
+            <button
+              type="button"
+              onClick={() => setIsNavigatorOpen((prev) => !prev)}
+              title={isNavigatorOpen ? "Sakrij Navigator" : "Prikaži Navigator"}
+              aria-label={isNavigatorOpen ? "Sakrij Navigator" : "Prikaži Navigator"}
+              className="absolute top-1/2 -translate-y-1/2 -left-5 h-14 w-5 flex items-center justify-center rounded-l-md border border-r-0 bg-card text-muted-foreground hover:text-accent hover:bg-muted shadow-md transition-colors cursor-pointer z-40"
+            >
+              {isNavigatorOpen ? (
+                <ChevronRight className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronLeft className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            {isNavigatorOpen && (
+              <VisualNavigatorPanel
+                blocks={blocks}
+                selectedBlockId={selectedBlockId}
+                onSelectBlock={handleSelectBlock}
+                onReorder={handleReorderBlock}
+                onDuplicate={handleDuplicateBlock}
+                onDelete={handleDeleteBlock}
+                onToggleVisibility={handleToggleVisibility}
+                onClose={() => setIsNavigatorOpen(false)}
+              />
+            )}
+          </div>
         )}
       </div>
 
