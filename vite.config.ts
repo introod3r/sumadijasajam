@@ -12,6 +12,11 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Prevent Nitro v3 beta's Rolldown SSR splitter from creating circular chunks
+  // (e.g. `server.mjs` <-> `server2.mjs` causing `createCsrfMiddleware is not a function`).
+  nitro: {
+    inlineDynamicImports: true,
+  } as any,
   vite: {
     server: {
       host: "0.0.0.0",
