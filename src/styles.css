@@ -156,6 +156,7 @@
   html {
     overflow-x: hidden;
     overflow-x: clip;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -445,4 +446,26 @@
   content-visibility: auto;
   contain-intrinsic-size: 1px 400px;
 }
+
+/*
+ * Prevent Radix UI / react-remove-scroll-bar layout shifts across frontend and CMS.
+ * html uses `scrollbar-gutter: stable` to reserve scrollbar space permanently, so
+ * react-remove-scroll-bar's injected margin/padding/right offsets would double-shift content.
+ */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+html .right-scroll-bar-position {
+  right: 0 !important;
+}
+
+html .width-before-scroll-bar {
+  margin-right: 0 !important;
+}
+
 
