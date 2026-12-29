@@ -1,15 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SAMPLE_BUILDER_PAGE, AnyVisualBlock } from "@/lib/cms/visualBlocks";
+import { loadVisualBuilderBlocks } from "@/lib/api/visualBuilder";
 import { VisualCanvasRenderer } from "@/components/admin/visual-builder/VisualCanvasRenderer";
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Edit3, Sparkles } from "lucide-react";
+import { Edit3 } from "lucide-react";
 
 export const Route = createFileRoute("/test-builder")({
   head: () => ({
     meta: [
-      { title: "Elementor Visual Builder — Javni Pretprikaz" },
-      { name: "description", content: "Test stranica kreirana pomoću vizuelnog Elementor page buildera." },
+      { title: "Visual Page Builder — Javni Pretprikaz | Šumadija sajam" },
+      {
+        name: "description",
+        content: "Javni prikaz stranice kreirane u Visual Page Builderu Šumadija sajma.",
+      },
     ],
   }),
   component: TestBuilderPublicRoute,
@@ -19,16 +22,13 @@ function TestBuilderPublicRoute() {
   const [blocks, setBlocks] = useState<AnyVisualBlock[]>(SAMPLE_BUILDER_PAGE);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("visual_builder_demo_page");
-        if (saved) {
-          setBlocks(JSON.parse(saved));
-        }
-      } catch (e) {
-        console.error("Error loading builder blocks:", e);
-      }
-    }
+    let active = true;
+    loadVisualBuilderBlocks().then(({ blocks: loaded }) => {
+      if (active) setBlocks(loaded);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -44,7 +44,7 @@ function TestBuilderPublicRoute() {
         </Link>
       </div>
 
-      {/* Render the blocks with 100% live preview mode */}
+      {/* Render the blocks in full live preview mode */}
       <VisualCanvasRenderer
         blocks={blocks}
         selectedBlockId={null}

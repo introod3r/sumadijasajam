@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { VisualPageBuilder } from "@/components/admin/visual-builder/VisualPageBuilder";
 import { SAMPLE_BUILDER_PAGE, AnyVisualBlock } from "@/lib/cms/visualBlocks";
+import { loadVisualBuilderBlocks, saveVisualBuilderBlocks } from "@/lib/api/visualBuilder";
 import { useState, useEffect } from "react";
+import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/pages/builder-demo")({
   head: () => ({
     meta: [
-      { title: "Elementor Visual Builder Demo — Šumadija Sajam CMS" },
+      { title: "Visual Page Builder — Šumadija Sajam CMS" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -15,29 +17,47 @@ export const Route = createFileRoute("/admin/pages/builder-demo")({
 
 function BuilderDemoRoute() {
   const [blocks, setBlocks] = useState<AnyVisualBlock[]>(SAMPLE_BUILDER_PAGE);
+  const [dataSource, setDataSource] = useState<"supabase" | "local" | "default">("default");
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("visual_builder_demo_page");
-        if (saved) {
-          setBlocks(JSON.parse(saved));
-        }
-      } catch (e) {
-        console.error("Error loading saved builder blocks:", e);
-      }
-    }
+    let active = true;
+    loadVisualBuilderBlocks()
+      .then(({ blocks: loaded, source }) => {
+        if (!active) return;
+        setBlocks(loaded);
+        setDataSource(source);
+        setIsLoaded(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  if (!isLoaded) {
+    return (
+      <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-background gap-3">
+        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Učitavanje Visual Page Buildera...</p>
+      </div>
+    );
+  }
 
   return (
     <VisualPageBuilder
-      pageTitle="Test Stranica (Elementor Visual Builder)"
+      pageTitle="Visual Page Builder (Demo)"
+      previewUrl="/test-builder"
       initialBlocks={blocks}
-      onSave={(savedBlocks) => {
+      dataSource={dataSource}
+      onSave={async (savedBlocks) => {
         setBlocks(savedBlocks);
-        if (typeof window !== "undefined") {
-          localStorage.setItem("visual_builder_demo_page", JSON.stringify(savedBlocks));
-        }
+        const result = await saveVisualBuilderBlocks(savedBlocks);
+        if (result.syncedToDb) setDataSource("supabase");
+        return result;
       }}
     />
   );

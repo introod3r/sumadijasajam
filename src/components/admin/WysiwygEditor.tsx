@@ -237,6 +237,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
 
 export function WysiwygEditor({ value, onChange }: WysiwygEditorProps) {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
       Link.configure({
@@ -252,7 +253,7 @@ export function WysiwygEditor({ value, onChange }: WysiwygEditorProps) {
     },
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose-base prose-neutral dark:prose-invert max-w-none focus:outline-none min-h-[200px] p-4',
+        class: 'rich-text text-sm max-w-none focus:outline-none min-h-[200px] p-4',
       },
     },
   })

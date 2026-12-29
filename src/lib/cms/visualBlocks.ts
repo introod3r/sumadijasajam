@@ -1,4 +1,16 @@
-export type VisualBlockType = 
+import heroVenueImg from "@/assets/hero-venue.jpg";
+import hallInteriorImg from "@/assets/hall-interior.jpg";
+import conferenceHallImg from "@/assets/conference-hall.jpg";
+import eventAgricultureImg from "@/assets/event-agriculture.jpg";
+
+export const BUILDER_ASSETS = {
+  heroVenue: heroVenueImg,
+  hallInterior: hallInteriorImg,
+  conferenceHall: conferenceHallImg,
+  eventAgriculture: eventAgricultureImg,
+};
+
+export type VisualBlockType =
   | "hero"
   | "heading"
   | "richText"
@@ -9,15 +21,34 @@ export type VisualBlockType =
   | "image"
   | "gallery"
   | "contactCard"
-  | "spacerDivider";
+  | "spacerDivider"
+  // Elementor Pro & popular addon widgets
+  | "testimonialSlider"
+  | "pricingTable"
+  | "countdownTimer"
+  | "tabsShowcase"
+  | "logoCarousel"
+  | "teamGrid"
+  | "beforeAfter"
+  | "videoEmbed"
+  | "timeline"
+  | "mapEmbed";
+
+export type VisualAnimation = "none" | "fade-in" | "slide-up" | "zoom-in";
 
 export interface VisualBlockStyle {
+  label?: string;
+  anchorId?: string;
   bgTheme?: "transparent" | "white" | "surface" | "primary" | "dark" | "gradient";
   paddingY?: "py-4" | "py-8" | "py-14" | "py-20" | "py-28";
   containerWidth?: "max-w-3xl" | "max-w-5xl" | "max-w-7xl" | "w-full";
   borderRadius?: "rounded-none" | "rounded-lg" | "rounded-2xl" | "rounded-3xl";
   cardShadow?: "shadow-none" | "shadow-sm" | "shadow-md" | "shadow-xl" | "shadow-2xl";
   textAlign?: "text-left" | "text-center" | "text-right";
+  animation?: VisualAnimation;
+  hideDesktop?: boolean;
+  hideTablet?: boolean;
+  hideMobile?: boolean;
   customClasses?: string;
 }
 
@@ -37,7 +68,7 @@ export interface HeroVisualBlock extends BaseVisualBlock {
   primaryButtonUrl?: string;
   secondaryButtonText?: string;
   secondaryButtonUrl?: string;
-  overlayOpacity?: number; // 0 - 100
+  overlayOpacity?: number;
 }
 
 export interface HeadingVisualBlock extends BaseVisualBlock {
@@ -56,7 +87,7 @@ export interface RichTextVisualBlock extends BaseVisualBlock {
 
 export interface FeatureItem {
   id: string;
-  iconName: string; // "Check", "Shield", "Calendar", "Sparkles", "Users", "MapPin", "Award", "Building"
+  iconName: string;
   title: string;
   description: string;
   linkText?: string;
@@ -145,7 +176,153 @@ export interface SpacerDividerVisualBlock extends BaseVisualBlock {
   showLine?: boolean;
 }
 
-export type AnyVisualBlock = 
+// ---------- Elementor Pro & Popular Addon Block Types ----------
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  company?: string;
+  avatarUrl?: string;
+  rating: number; // 1-5
+}
+
+export interface TestimonialSliderVisualBlock extends BaseVisualBlock {
+  type: "testimonialSlider";
+  title?: string;
+  subtitle?: string;
+  items: TestimonialItem[];
+}
+
+export interface PricingTier {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  description?: string;
+  badge?: string;
+  highlighted?: boolean;
+  features: string[];
+  buttonText: string;
+  buttonUrl: string;
+}
+
+export interface PricingTableVisualBlock extends BaseVisualBlock {
+  type: "pricingTable";
+  title?: string;
+  subtitle?: string;
+  columns: 2 | 3;
+  tiers: PricingTier[];
+}
+
+export interface CountdownTimerVisualBlock extends BaseVisualBlock {
+  type: "countdownTimer";
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  targetDate: string; // ISO date string YYYY-MM-DDTHH:mm
+  expiredText?: string;
+  buttonText?: string;
+  buttonUrl?: string;
+}
+
+export interface TabItem {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  bullets?: string[];
+  imageUrl?: string;
+  buttonText?: string;
+  buttonUrl?: string;
+}
+
+export interface TabsShowcaseVisualBlock extends BaseVisualBlock {
+  type: "tabsShowcase";
+  title?: string;
+  subtitle?: string;
+  tabs: TabItem[];
+}
+
+export interface LogoItem {
+  id: string;
+  name: string;
+  imageUrl?: string;
+  linkUrl?: string;
+}
+
+export interface LogoCarouselVisualBlock extends BaseVisualBlock {
+  type: "logoCarousel";
+  title?: string;
+  subtitle?: string;
+  grayscale?: boolean;
+  items: LogoItem[];
+}
+
+export interface TeamMemberItem {
+  id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  photoUrl?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface TeamGridVisualBlock extends BaseVisualBlock {
+  type: "teamGrid";
+  title?: string;
+  subtitle?: string;
+  columns: 2 | 3 | 4;
+  members: TeamMemberItem[];
+}
+
+export interface BeforeAfterVisualBlock extends BaseVisualBlock {
+  type: "beforeAfter";
+  title?: string;
+  subtitle?: string;
+  beforeLabel: string;
+  afterLabel: string;
+  beforeImageUrl: string;
+  afterImageUrl: string;
+}
+
+export interface VideoEmbedVisualBlock extends BaseVisualBlock {
+  type: "videoEmbed";
+  title?: string;
+  subtitle?: string;
+  videoUrl: string;
+  aspectRatio?: "16/9" | "4/3" | "21/9";
+  caption?: string;
+}
+
+export interface TimelineItem {
+  id: string;
+  timeOrDate: string;
+  title: string;
+  description: string;
+  badge?: string;
+}
+
+export interface TimelineVisualBlock extends BaseVisualBlock {
+  type: "timeline";
+  title?: string;
+  subtitle?: string;
+  items: TimelineItem[];
+}
+
+export interface MapEmbedVisualBlock extends BaseVisualBlock {
+  type: "mapEmbed";
+  title?: string;
+  subtitle?: string;
+  query: string;
+  height: "h-72" | "h-96" | "h-[480px]";
+  showAddressCard?: boolean;
+  address?: string;
+}
+
+export type AnyVisualBlock =
   | HeroVisualBlock
   | HeadingVisualBlock
   | RichTextVisualBlock
@@ -156,18 +333,57 @@ export type AnyVisualBlock =
   | ImageVisualBlock
   | GalleryVisualBlock
   | ContactCardVisualBlock
-  | SpacerDividerVisualBlock;
+  | SpacerDividerVisualBlock
+  | TestimonialSliderVisualBlock
+  | PricingTableVisualBlock
+  | CountdownTimerVisualBlock
+  | TabsShowcaseVisualBlock
+  | LogoCarouselVisualBlock
+  | TeamGridVisualBlock
+  | BeforeAfterVisualBlock
+  | VideoEmbedVisualBlock
+  | TimelineVisualBlock
+  | MapEmbedVisualBlock;
 
-// Generator for new blocks with defaults
+export const VISUAL_BLOCK_LABELS: Record<VisualBlockType, string> = {
+  hero: "Hero baner",
+  heading: "Naslov sekcije",
+  richText: "Tekst (WYSIWYG)",
+  featuresGrid: "Mreža pogodnosti",
+  ctaBanner: "Poziv na akciju (CTA)",
+  faqAccordion: "Česta pitanja (FAQ)",
+  statsCounter: "Statistika i brojači",
+  image: "Fotografija",
+  gallery: "Foto galerija",
+  contactCard: "Kontakt kartica",
+  spacerDivider: "Razmak i linija",
+  testimonialSlider: "Utisci izlagača (Slider)",
+  pricingTable: "Cenovnik paketa (Pro)",
+  countdownTimer: "Odbrojavanje (Pro)",
+  tabsShowcase: "Napredni tabovi (Addon)",
+  logoCarousel: "Traka partnera (Addon)",
+  teamGrid: "Tim / Govornici (Addon)",
+  beforeAfter: "Pre / Posle klizač (Addon)",
+  videoEmbed: "Video (YouTube / Vimeo)",
+  timeline: "Vremenska linija (Addon)",
+  mapEmbed: "Google Mapa",
+};
+
+function makeId(prefix: string) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock {
-  const id = `block-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+  const id = makeId("block");
   const defaultStyle: VisualBlockStyle = {
+    label: VISUAL_BLOCK_LABELS[type],
     bgTheme: "transparent",
     paddingY: "py-14",
     containerWidth: "max-w-7xl",
     borderRadius: "rounded-lg",
     cardShadow: "shadow-none",
     textAlign: "text-left",
+    animation: "none",
   };
 
   switch (type) {
@@ -175,11 +391,12 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "hero",
-        style: { ...defaultStyle, bgTheme: "primary", paddingY: "py-24" },
-        badge: "Šumadija Sajam 2026",
-        title: "Kreirajte Vašu Izložbenu Priču",
-        subtitle: "Najmoderniji sajamski i kongresni prostor u centralnoj Srbiji sa preko 15.000m².",
-        imageUrl: "/src/assets/hero-venue.jpg",
+        style: { ...defaultStyle, bgTheme: "primary", paddingY: "py-20" },
+        badge: "Šumadija sajam 2027",
+        title: "Kreirajte vašu izložbenu priču",
+        subtitle:
+          "Najmoderniji sajamski i kongresni prostor u centralnoj Srbiji sa preko 15.000 m² zatvorenog i otvorenog prostora.",
+        imageUrl: heroVenueImg,
         primaryButtonText: "Prijavite se za sajam",
         primaryButtonUrl: "/izlagaci/prijava",
         secondaryButtonText: "Pogledajte hale",
@@ -194,7 +411,7 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
         style: { ...defaultStyle, textAlign: "text-center", paddingY: "py-8" },
         level: "h2",
         eyebrow: "Zašto izabrati nas",
-        title: "Vrhunski Uslovi za Sve Učesnike",
+        title: "Vrhunski uslovi za sve učesnike",
         subtitle: "Sve što vam je potrebno za uspešnu prezentaciju na jednom mestu.",
         showDivider: true,
       };
@@ -203,8 +420,8 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "richText",
-        style: { ...defaultStyle, paddingY: "py-6" },
-        contentHtml: `<p>Šumadija sajam pruža kompletne tehničke, organizacione i logističke usluge za sve vrste manifestacija. Naš stručni tim vam stoji na raspolaganju od ideje do finalne realizacije vašeg štanda.</p>`,
+        style: { ...defaultStyle, paddingY: "py-8", containerWidth: "max-w-5xl" },
+        contentHtml: `<h2>Sajamska i kongresna podrška</h2><p>Šumadija sajam pruža kompletne tehničke, organizacione i logističke usluge za sve vrste manifestacija. Naš stručni tim vam stoji na raspolaganju od ideje do finalne realizacije vašeg štanda.</p><ul><li>Projektovanje i montaža tipskih i ekskluzivnih štandova</li><li>Kompletna elektro, vodovodna i internet infrastruktura</li><li>Marketing i medijska promocija tokom manifestacije</li></ul>`,
       };
 
     case "featuresGrid":
@@ -212,27 +429,29 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
         id,
         type: "featuresGrid",
         style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14" },
-        title: "Ključne Prednosti",
+        title: "Ključne prednosti",
         subtitle: "Pogodnosti koje izdvajaju Šumadija sajam od ostalih centara.",
         columns: 3,
         cardStyle: "elevated",
         items: [
           {
-            id: "feat-1",
+            id: makeId("feat"),
             iconName: "Building",
-            title: "Prostrane Hale",
+            title: "Prostrane hale",
             description: "Moderne izlagačke hale sa kompletnom infrastrukturom i visokim plafonima.",
+            linkText: "Pogledaj prostor",
+            linkUrl: "/prostor",
           },
           {
-            id: "feat-2",
+            id: makeId("feat"),
             iconName: "Shield",
-            title: "24/7 Obezbeđenje",
+            title: "24/7 obezbeđenje",
             description: "Fizičko-tehničko obezbeđenje i video nadzor tokom celog trajanja sajma.",
           },
           {
-            id: "feat-3",
+            id: makeId("feat"),
             iconName: "Users",
-            title: "Velika Posećenost",
+            title: "Velika posećenost",
             description: "Preko 50.000 poslovnih posetilaca i kupaca na godišnjem nivou.",
           },
         ],
@@ -242,13 +461,13 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "ctaBanner",
-        style: { ...defaultStyle, bgTheme: "primary", paddingY: "py-16", borderRadius: "rounded-2xl" },
+        style: { ...defaultStyle, bgTheme: "primary", paddingY: "py-14", borderRadius: "rounded-2xl" },
         badge: "Rana prijava u toku",
-        title: "Rezervišite Svoj Izlagački Štand Na Vreme",
+        title: "Rezervišite svoj izlagački štand na vreme",
         description: "Ostvarite popust do 15% za prijave u pretprodajnom periodu.",
         buttonText: "Pošaljite upit za štand",
         buttonUrl: "/izlagaci/prijava",
-        secondaryButtonText: "Preuzmite cenovnik",
+        secondaryButtonText: "Kontaktirajte nas",
         secondaryButtonUrl: "/kontakt",
       };
 
@@ -257,21 +476,21 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
         id,
         type: "faqAccordion",
         style: { ...defaultStyle, paddingY: "py-14" },
-        title: "Često Postavljana Pitanja",
+        title: "Često postavljana pitanja",
         subtitle: "Pronađite brze odgovore na najvažnija pitanja o zakupu i učešću.",
         items: [
           {
-            id: "faq-1",
+            id: makeId("faq"),
             question: "Koje je radno vreme sajma za posetioce?",
             answer: "Sajam je otvoren svakog dana manifestacije od 10:00 do 19:00 časova.",
           },
           {
-            id: "faq-2",
+            id: makeId("faq"),
             question: "Kako mogu da se prijavim kao izlagač?",
-            answer: "Prijavu možete popuniti online putem naše kontakt forme ili preuzeti formular sa stranice za izlagače.",
+            answer: "Prijavu možete popuniti online putem naše forme ili preuzeti PDF obrazac.",
           },
           {
-            id: "faq-3",
+            id: makeId("faq"),
             question: "Da li je obezbeđen parking za izlagače i posetioce?",
             answer: "Da, Šumadija sajam poseduje veliki uređen parking prostor sa preko 500 mesta.",
           },
@@ -282,12 +501,12 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "statsCounter",
-        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-10" },
+        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14" },
         items: [
-          { id: "stat-1", value: "20+", label: "Godina Tradicije", suffix: "" },
-          { id: "stat-2", value: "35", label: "Sajamskih Manifestacija", suffix: "/god" },
-          { id: "stat-3", value: "15.000", label: "Kvadratnih Metara", suffix: "m²" },
-          { id: "stat-4", value: "50.000+", label: "Godišnjih Posetilaca", suffix: "" },
+          { id: makeId("stat"), value: "20+", label: "Godina tradicije", suffix: "" },
+          { id: makeId("stat"), value: "35", label: "Manifestacija godišnje", suffix: "+" },
+          { id: makeId("stat"), value: "15.000", label: "Izložbenog prostora", suffix: " m²" },
+          { id: makeId("stat"), value: "50.000", label: "Godišnjih posetilaca", suffix: "+" },
         ],
       };
 
@@ -295,8 +514,8 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "image",
-        style: { ...defaultStyle, paddingY: "py-8" },
-        imageUrl: "/src/assets/hall-interior.jpg",
+        style: { ...defaultStyle, paddingY: "py-8", containerWidth: "max-w-5xl" },
+        imageUrl: hallInteriorImg,
         altText: "Izlagačka hala Šumadija sajam",
         caption: "Centralna izlagačka hala pripremljena za manifestaciju",
         aspectRatio: "16/9",
@@ -307,13 +526,13 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "gallery",
-        style: { ...defaultStyle, paddingY: "py-12" },
-        title: "Galerija Prostora i Događaja",
+        style: { ...defaultStyle, paddingY: "py-14" },
+        title: "Galerija prostora i događaja",
         columns: 3,
         images: [
-          { id: "g-1", url: "/src/assets/hero-venue.jpg", caption: "Eksterijer sajma" },
-          { id: "g-2", url: "/src/assets/hall-interior.jpg", caption: "Unutrašnjost hale" },
-          { id: "g-3", url: "/src/assets/conference-hall.jpg", caption: "Kongresna sala" },
+          { id: makeId("g"), url: heroVenueImg, caption: "Eksterijer sajma" },
+          { id: makeId("g"), url: hallInteriorImg, caption: "Unutrašnjost hale" },
+          { id: makeId("g"), url: conferenceHallImg, caption: "Kongresna sala" },
         ],
       };
 
@@ -321,12 +540,12 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
       return {
         id,
         type: "contactCard",
-        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-12" },
-        title: "Kontaktirajte Šumadija Sajam",
-        phone: "+381 34 333 333",
+        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14", borderRadius: "rounded-2xl" },
+        title: "Kontaktirajte Šumadija sajam",
+        phone: "+381 34 503 500",
         email: "info@sumadijasajam.rs",
         address: "Save Kovačevića bb, 34000 Kragujevac",
-        workingHours: "Radnim danima: 08:00 - 16:00",
+        workingHours: "Ponedeljak – petak: 08:00 – 16:00",
         showMapButton: true,
       };
 
@@ -338,16 +557,384 @@ export function createDefaultVisualBlock(type: VisualBlockType): AnyVisualBlock 
         height: "h-12",
         showLine: true,
       };
+
+    // ---------- New Elementor Pro & Popular Addon Defaults ----------
+
+    case "testimonialSlider":
+      return {
+        id,
+        type: "testimonialSlider",
+        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14" },
+        title: "Utisci izlagača i partnera",
+        subtitle: "Šta kažu kompanije koje redovno učestvuju na našim sajmovima.",
+        items: [
+          {
+            id: makeId("tm"),
+            quote:
+              "Već šestu godinu zaredom izlažemo u Kragujevcu. Organizacija, logistika i posećenost nadmašuju sva naša očekivanja.",
+            author: "Marko Petrović",
+            role: "Direktor prodaje",
+            company: "AgroTehnika d.o.o.",
+            rating: 5,
+          },
+          {
+            id: makeId("tm"),
+            quote:
+              "Odlična podrška tehničke službe pri montaži štanda i izuzetna vidljivost u lokalnim i nacionalnim medijima.",
+            author: "Jelena Nikolić",
+            role: "Marketing menadžer",
+            company: "Šumadija Tour",
+            rating: 5,
+          },
+          {
+            id: makeId("tm"),
+            quote:
+              "Pravi poslovni ambijent u srcu Srbije. Na poslednjem sajmu ostvarili smo više od 40 direktnih B2B kontakata.",
+            author: "Nikola Jovanović",
+            role: "Osnivač",
+            company: "EkoKomunal Sistemi",
+            rating: 5,
+          },
+        ],
+      };
+
+    case "pricingTable":
+      return {
+        id,
+        type: "pricingTable",
+        style: { ...defaultStyle, paddingY: "py-14" },
+        title: "Paketi za izlagače",
+        subtitle: "Okvirne ponude izlagačkog prostora i opremanja štanda.",
+        columns: 3,
+        tiers: [
+          {
+            id: makeId("tier"),
+            name: "Osnovni prostor",
+            price: "1.800",
+            period: "RSD / m²",
+            description: "Otvoreni plato za sopstvenu montažu i mehanizaciju.",
+            highlighted: false,
+            features: [
+              "Otvoreni izložbeni plato",
+              "Pristup za istovar i utovar",
+              "Upis u katalog sajma",
+              "Osnovno obezbeđenje",
+            ],
+            buttonText: "Pošalji upit",
+            buttonUrl: "/izlagaci/prijava",
+          },
+          {
+            id: makeId("tier"),
+            name: "Standardni štand",
+            price: "3.500",
+            period: "RSD / m²",
+            description: "Kompletno opremljen zatvoreni štand spreman za nastup.",
+            badge: "Najpopularnije",
+            highlighted: true,
+            features: [
+              "Zatvorena Hala A ili B",
+              "Tipska konstrukcija i natpis firme",
+              "Sto, stolice i osnovna rasveta",
+              "Promo objava na društvenim mrežama",
+              "Parking karta za izlagače",
+            ],
+            buttonText: "Prijavi se odmah",
+            buttonUrl: "/izlagaci/prijava",
+          },
+          {
+            id: makeId("tier"),
+            name: "Ekskluzivni paket",
+            price: "Po dogovoru",
+            period: "Custom ponuda",
+            description: "Projektovani štand po meri sa punom PR podrškom.",
+            highlighted: false,
+            features: [
+              "Idejno rešenje i 3D vizualizacija",
+              "Namenski priključci struje i interneta",
+              "AV oprema i LED ekran",
+              "Glavna medijska najava i intervju",
+            ],
+            buttonText: "Kontaktiraj prodaju",
+            buttonUrl: "/kontakt",
+          },
+        ],
+      };
+
+    case "countdownTimer":
+      return {
+        id,
+        type: "countdownTimer",
+        style: { ...defaultStyle, bgTheme: "primary", paddingY: "py-14", borderRadius: "rounded-2xl" },
+        eyebrow: "Odbrojavanje do otvaranja",
+        title: "Sajam venčanja 2027 počinje za:",
+        subtitle: "Rezervišite svoj izlagački prostor pre popune kapaciteta Hale A.",
+        targetDate: "2027-02-05T10:00",
+        expiredText: "Manifestacija je počela!",
+        buttonText: "Prijavite se kao izlagač",
+        buttonUrl: "/izlagaci/prijava",
+      };
+
+    case "tabsShowcase":
+      return {
+        id,
+        type: "tabsShowcase",
+        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14" },
+        title: "Naši kapaciteti na jednom mestu",
+        subtitle: "Izaberite prostor koji najbolje odgovara formatu vašeg događaja.",
+        tabs: [
+          {
+            id: makeId("tab"),
+            label: "Hala A",
+            title: "Glavna izlagačka hala",
+            description:
+              "Klimatizovana sajamska hala idealna za velike izložbe, sajmove automobila, poljoprivrede i privredne manifestacije.",
+            bullets: [
+              "Velika visina plafona i kamionski pristup",
+              "Kompletna elektro i internet mreža",
+              "Obezbeđen prostor za registraciju posetilaca",
+            ],
+            imageUrl: hallInteriorImg,
+            buttonText: "Detalji Hale A",
+            buttonUrl: "/prostor",
+          },
+          {
+            id: makeId("tab"),
+            label: "Kongresna sala",
+            title: "Konferencije i B2B susreti",
+            description:
+              "Savremeno opremljen prostor za stručne skupove, panele, prezentacije proizvoda i korporativne događaje.",
+            bullets: [
+              "Ozvučenje, projektori i brzi Wi-Fi",
+              "Fleksibilan raspored sedenja",
+              "Ketering i press zona u neposrednoj blizini",
+            ],
+            imageUrl: conferenceHallImg,
+            buttonText: "Zakup sale",
+            buttonUrl: "/prostor/zakup",
+          },
+          {
+            id: makeId("tab"),
+            label: "Otvoreni plato",
+            title: "Eksterijer za velike eksponate",
+            description:
+              "Prostran otvoreni plato za poljoprivrednu mehanizaciju, komunalna vozila i koncerte na otvorenom.",
+            bullets: [
+              "Direktan pristup sa glavne saobraćajnice",
+              "Parking za posetioce i teretna vozila",
+              "Mogućnost postavljanja bina i šatora",
+            ],
+            imageUrl: eventAgricultureImg,
+            buttonText: "Pošalji upit",
+            buttonUrl: "/prostor/zakup",
+          },
+        ],
+      };
+
+    case "logoCarousel":
+      return {
+        id,
+        type: "logoCarousel",
+        style: { ...defaultStyle, bgTheme: "white", paddingY: "py-14" },
+        title: "Institucije i partneri",
+        subtitle: "Ponosni na dugogodišnju saradnju sa vodećim organizacijama i kompanijama.",
+        grayscale: true,
+        items: [
+          { id: makeId("logo"), name: "Grad Kragujevac", linkUrl: "https://kragujevac.ls.gov.rs" },
+          { id: makeId("logo"), name: "Privredna komora Srbije", linkUrl: "https://pks.rs" },
+          { id: makeId("logo"), name: "RPK Šumadije", linkUrl: "#" },
+          { id: makeId("logo"), name: "JKP Šumadija", linkUrl: "#" },
+          { id: makeId("logo"), name: "Turistička organizacija KG", linkUrl: "#" },
+        ],
+      };
+
+    case "teamGrid":
+      return {
+        id,
+        type: "teamGrid",
+        style: { ...defaultStyle, paddingY: "py-14" },
+        title: "Upoznajte naš tim",
+        subtitle: "Stručni saradnici zaduženi za organizaciju manifestacija i podršku izlagačima.",
+        columns: 3,
+        members: [
+          {
+            id: makeId("mem"),
+            name: "Ana Jovanović",
+            role: "Rukovodilac manifestacija",
+            bio: "Koordinacija sajamskog kalendara i komunikacija sa glavnim izlagačima.",
+            email: "info@sumadijasajam.rs",
+            phone: "+381 34 503 500",
+          },
+          {
+            id: makeId("mem"),
+            name: "Stefan Đorđević",
+            role: "Tehnička služba",
+            bio: "Montaža štandova, elektro priključci i logistika u halama.",
+            email: "info@sumadijasajam.rs",
+          },
+          {
+            id: makeId("mem"),
+            name: "Milica Ilić",
+            role: "Marketing i PR",
+            bio: "Promocija događaja, akreditacije medija i katalog izlagača.",
+            email: "info@sumadijasajam.rs",
+          },
+        ],
+      };
+
+    case "beforeAfter":
+      return {
+        id,
+        type: "beforeAfter",
+        style: { ...defaultStyle, bgTheme: "surface", paddingY: "py-14", containerWidth: "max-w-5xl" },
+        title: "Transformacija sajamske hale",
+        subtitle: "Prevucite klizač levo ili desno da uporedite prostor pre i tokom sajma.",
+        beforeLabel: "Prazna hala",
+        afterLabel: "Tokom manifestacije",
+        beforeImageUrl: hallInteriorImg,
+        afterImageUrl: eventAgricultureImg,
+      };
+
+    case "videoEmbed":
+      return {
+        id,
+        type: "videoEmbed",
+        style: { ...defaultStyle, paddingY: "py-14", containerWidth: "max-w-5xl" },
+        title: "Pogledajte atmosferu sa sajma",
+        subtitle: "Kratak pregled najzanimljivijih trenutaka sa prethodnih manifestacija.",
+        videoUrl: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        aspectRatio: "16/9",
+        caption: "Zvanična video prezentacija Šumadija sajma",
+      };
+
+    case "timeline":
+      return {
+        id,
+        type: "timeline",
+        style: { ...defaultStyle, paddingY: "py-14", containerWidth: "max-w-5xl" },
+        title: "Program i raspored aktivnosti",
+        subtitle: "Primer satnice događaja prikazane kroz interaktivnu vremensku liniju.",
+        items: [
+          {
+            id: makeId("tl"),
+            timeOrDate: "10:00",
+            title: "Otvaranje kapija i registracija",
+            description: "Prijem izlagača, akreditacija medija i podela kataloga.",
+            badge: "Dan 1",
+          },
+          {
+            id: makeId("tl"),
+            timeOrDate: "12:00",
+            title: "Svečano otvaranje manifestacije",
+            description: "Obraćanje organizatora, partnera i obilazak glavne hale.",
+            badge: "Glavna bina",
+          },
+          {
+            id: makeId("tl"),
+            timeOrDate: "14:30",
+            title: "B2B panel i prezentacije",
+            description: "Stručni razgovori, predavanja i umrežavanje privrednika.",
+            badge: "Kongresna sala",
+          },
+          {
+            id: makeId("tl"),
+            timeOrDate: "18:00",
+            title: "Dodela priznanja i zatvaranje dana",
+            description: "Svečana dodela nagrada najboljim izlagačima i učesnicima.",
+            badge: "Svečanost",
+          },
+        ],
+      };
+
+    case "mapEmbed":
+      return {
+        id,
+        type: "mapEmbed",
+        style: { ...defaultStyle, paddingY: "py-14" },
+        title: "Gde se nalazimo",
+        subtitle: "Sajamski kompleks Šumadija sajam u Kragujevcu sa velikim parkingom.",
+        query: "Šumadija sajam Kragujevac",
+        height: "h-96",
+        showAddressCard: true,
+        address: "Save Kovačevića bb, 34000 Kragujevac",
+      };
   }
 }
 
-// Sample starter template for page builder
-export const SAMPLE_BUILDER_PAGE: AnyVisualBlock[] = [
-  createDefaultVisualBlock("hero"),
-  createDefaultVisualBlock("statsCounter"),
-  createDefaultVisualBlock("heading"),
-  createDefaultVisualBlock("featuresGrid"),
-  createDefaultVisualBlock("ctaBanner"),
-  createDefaultVisualBlock("faqAccordion"),
-  createDefaultVisualBlock("contactCard"),
+export const BUILDER_TEMPLATES: Array<{
+  id: string;
+  label: string;
+  description: string;
+  build: () => AnyVisualBlock[];
+}> = [
+  {
+    id: "full",
+    label: "Sajamski Landing (Kompletan)",
+    description: "Hero, odbrojavanje, brojke, prednosti, tabovi, utisci, FAQ i mapa",
+    build: () => [
+      createDefaultVisualBlock("hero"),
+      createDefaultVisualBlock("countdownTimer"),
+      createDefaultVisualBlock("statsCounter"),
+      createDefaultVisualBlock("tabsShowcase"),
+      createDefaultVisualBlock("featuresGrid"),
+      createDefaultVisualBlock("testimonialSlider"),
+      createDefaultVisualBlock("ctaBanner"),
+      createDefaultVisualBlock("faqAccordion"),
+      createDefaultVisualBlock("mapEmbed"),
+    ],
+  },
+  {
+    id: "exhibitors",
+    label: "Ponuda i Cenovnik za Izlagače",
+    description: "Hero, cenovnik paketa, pre/posle poređenje hale, CTA i kontakt",
+    build: () => [
+      createDefaultVisualBlock("hero"),
+      createDefaultVisualBlock("pricingTable"),
+      createDefaultVisualBlock("beforeAfter"),
+      createDefaultVisualBlock("logoCarousel"),
+      createDefaultVisualBlock("ctaBanner"),
+      createDefaultVisualBlock("contactCard"),
+    ],
+  },
+  {
+    id: "program",
+    label: "Program, Video i Govornici",
+    description: "Naslov, vremenska linija, video, tim/govornici i galerija",
+    build: () => [
+      createDefaultVisualBlock("heading"),
+      createDefaultVisualBlock("timeline"),
+      createDefaultVisualBlock("videoEmbed"),
+      createDefaultVisualBlock("teamGrid"),
+      createDefaultVisualBlock("gallery"),
+    ],
+  },
+  {
+    id: "addons",
+    label: "Showcase Elementor Pro & Addons",
+    description: "Prikaz svih najpopularnijih dodataka na jednoj stranici",
+    build: () => [
+      createDefaultVisualBlock("countdownTimer"),
+      createDefaultVisualBlock("pricingTable"),
+      createDefaultVisualBlock("tabsShowcase"),
+      createDefaultVisualBlock("testimonialSlider"),
+      createDefaultVisualBlock("beforeAfter"),
+      createDefaultVisualBlock("timeline"),
+      createDefaultVisualBlock("teamGrid"),
+      createDefaultVisualBlock("logoCarousel"),
+      createDefaultVisualBlock("videoEmbed"),
+      createDefaultVisualBlock("mapEmbed"),
+    ],
+  },
+  {
+    id: "faq",
+    label: "Česta Pitanja i Kontakt",
+    description: "Minimalan šablon za podršku posetiocima",
+    build: () => [
+      createDefaultVisualBlock("heading"),
+      createDefaultVisualBlock("faqAccordion"),
+      createDefaultVisualBlock("contactCard"),
+      createDefaultVisualBlock("mapEmbed"),
+    ],
+  },
 ];
+
+export const SAMPLE_BUILDER_PAGE: AnyVisualBlock[] = BUILDER_TEMPLATES[0].build();
