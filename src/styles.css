@@ -233,8 +233,46 @@
   --border-strong: #c2cec8;
   --input: #dce3e0;
   --ring: #14503a;
-  color: var(--foreground);
-  background-color: var(--background);
+  /* Re-bind Tailwind v4 @theme inline --color-* tokens so html.vb-dark never leaks into canvas */
+  --color-background: #ffffff;
+  --color-surface: #f8faf9;
+  --color-surface-2: #f0f4f2;
+  --color-foreground: #1c2b24;
+  --color-card: #ffffff;
+  --color-card-foreground: #1c2b24;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1c2b24;
+  --color-primary: #0c2a1e;
+  --color-primary-foreground: #f8faf9;
+  --color-primary-soft: #14503a;
+  --color-primary-line: rgba(255, 255, 255, 0.16);
+  --color-secondary: #f0f4f2;
+  --color-secondary-foreground: #0c2a1e;
+  --color-muted: #f1f5f3;
+  --color-muted-foreground: #60726a;
+  --color-accent: #e4761b;
+  --color-accent-foreground: #ffffff;
+  --color-gold: #c9a84c;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e2e8e5;
+  --color-border-strong: #c2cec8;
+  --color-input: #dce3e0;
+  --color-ring: #14503a;
+  color: #1c2b24;
+  background-color: #ffffff;
+}
+
+/* Keep rich-text readable when a Visual Builder section uses dark/primary/gradient background */
+:is(.bg-primary, .bg-neutral-950, .bg-gradient-to-r) .rich-text {
+  color: rgba(255, 255, 255, 0.88);
+}
+:is(.bg-primary, .bg-neutral-950, .bg-gradient-to-r) .rich-text :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: #ffffff;
+}
+:is(.bg-primary, .bg-neutral-950, .bg-gradient-to-r) .rich-text a {
+  color: #ffffff;
+  text-decoration-color: var(--color-accent);
 }
 
 .vb-canvas-backdrop-dark {

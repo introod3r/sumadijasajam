@@ -992,7 +992,7 @@ export function legacyBlocksToVisualBlocks(
     } else if (b.type === "richText") {
       const rt = createDefaultVisualBlock("richText") as RichTextVisualBlock;
       const content = String(b.content || "");
-      rt.content = content.includes("<")
+      rt.contentHtml = content.includes("<")
         ? content
         : content
             .split("\n")

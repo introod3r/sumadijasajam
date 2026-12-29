@@ -39,7 +39,7 @@ export function VisualNavigatorPanel({
     <aside className="w-64 bg-background border-l flex flex-col shrink-0 z-30 shadow-md">
       <div className="h-10 px-3 border-b bg-muted/40 flex items-center justify-between">
         <span className="text-xs font-bold flex items-center gap-1.5">
-          <Layers className="h-3.5 w-3.5 text-primary" />
+          <Layers className="h-3.5 w-3.5 text-accent" />
           Navigator ({blocks.length})
         </span>
         <button
@@ -89,7 +89,7 @@ export function VisualNavigatorPanel({
                 className={cn(
                   "group flex items-center gap-1.5 rounded-md border px-2 py-2 text-xs cursor-pointer transition-all",
                   isSelected
-                    ? "border-primary bg-primary/10 text-primary font-semibold"
+                    ? "border-accent bg-accent/15 text-foreground font-semibold"
                     : "border-transparent hover:bg-muted text-foreground",
                   overIdx === index && dragIdx !== index && "border-t-2 border-t-accent",
                   isHiddenAll && "opacity-50"
@@ -107,7 +107,7 @@ export function VisualNavigatorPanel({
                       onToggleVisibility(block.id);
                     }}
                     title={isHiddenAll ? "Prikaži na svim uređajima" : "Sakrij na svim uređajima"}
-                    className="p-0.5 hover:text-primary cursor-pointer"
+                    className="p-0.5 hover:text-accent cursor-pointer"
                   >
                     {isHiddenAll ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                   </button>
@@ -118,7 +118,7 @@ export function VisualNavigatorPanel({
                       onDuplicate(index);
                     }}
                     title="Dupliraj"
-                    className="p-0.5 hover:text-primary cursor-pointer"
+                    className="p-0.5 hover:text-accent cursor-pointer"
                   >
                     <Copy className="h-3 w-3" />
                   </button>

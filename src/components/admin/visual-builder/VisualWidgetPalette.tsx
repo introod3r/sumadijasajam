@@ -358,7 +358,7 @@ export function VisualWidgetPalette({
                                 w.badge === "PRO"
                                   ? "bg-accent/15 text-accent"
                                   : w.badge === "Addon"
-                                  ? "bg-primary/10 text-primary"
+                                  ? "bg-accent/15 text-accent"
                                   : "bg-muted text-muted-foreground"
                               }`}
                             >
@@ -366,13 +366,13 @@ export function VisualWidgetPalette({
                             </span>
                           )}
                           <GripVertical className="h-3 w-3 text-muted-foreground/40 absolute top-1.5 left-1 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          <div className="grid h-8 w-8 place-items-center rounded-md bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                          <div className="grid h-8 w-8 place-items-center rounded-md bg-muted text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
                             <Icon className="h-4 w-4" />
                           </div>
-                          <span className="text-[11px] font-semibold leading-tight text-foreground group-hover:text-primary">
+                          <span className="text-[11px] font-semibold leading-tight text-foreground group-hover:text-accent">
                             {w.label}
                           </span>
-                          <Plus className="h-3 w-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1 right-1" />
+                          <Plus className="h-3 w-3 text-accent opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1 right-1" />
                         </button>
                       );
                     })}
